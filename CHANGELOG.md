@@ -1,6 +1,6 @@
 # Změny
 
-## 1.4.0 – 2026-12-09
+## 1.4.1 – 2026-12-09
 - **Automatická aktualizace:** tlačítko *⬇ Stáhnout a nainstalovat* stáhne novou verzi, nahradí program (projekty, výběry a šablony zůstanou) a aplikaci sám restartuje.
 - Okno **Připojit další zařízení** počítá i s jiným počítačem (stačí prohlížeč) a výrazně upozorňuje, že hlavní počítač musí zůstat zapnutý.
 

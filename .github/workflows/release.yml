@@ -37,7 +37,7 @@ jobs:
           notes = (m.group(1).strip() if m else "") or "Viz CHANGELOG.md"
           notes += "\n\n### Stažení\nV části **Assets** níže stáhněte **`FotoKalendar-windows.zip`** (ne *Source code*), rozbalte a spusťte `FotoKalendar.exe`. Návod: [docs/NAVOD.md](https://github.com/Kubacul/FotoKalendar/blob/main/docs/NAVOD.md)"
           open("notes.md", "w", encoding="utf-8").write(notes)
-          with open(os.environ["GITHUB_ENV"], "a") as f:
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
               f.write(f"RELNAME=FotoKalendář {ver}\n")
       - name: Sestavení FotoKalendar.exe
         run: >
