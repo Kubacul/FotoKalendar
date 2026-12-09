@@ -125,6 +125,8 @@ Na jiný počítač stačí zkopírovat celou složku programu. Když tam mají 
 
 ## 9. Řešení problémů
 
+**Windows chtějí povolit přístup k síti / práva správce (služební počítač).** Klikněte na **Zrušit** – aplikace na tomto počítači funguje dál, jen nepůjde otevřít z mobilu. Aby se Windows už neptaly, zapněte na úvodní stránce **Nastavení aplikace → Jen tento počítač** a aplikaci restartujte, nebo ji spouštějte přes `FotoKalendar - jen tento pocitac.bat` (u verze ze zdrojových kódů `python fotokalendar.py --local`).
+
 **Mobil se nepřipojí.**
 1. Ověřte, že je mobil na stejné Wi‑Fi (ne na mobilních datech nebo síti pro hosty).
 2. Povolte FotoKalendář ve firewallu Windows pro soukromé sítě.

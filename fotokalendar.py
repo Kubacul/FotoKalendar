@@ -12,7 +12,7 @@ except ImportError:
     print("Chybí knihovna Pillow. Nainstaluj: py -m pip install pillow"); input("Enter pro konec"); sys.exit(1)
 Image.MAX_IMAGE_PIXELS = 400_000_000
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 FROZEN = getattr(sys, "frozen", False)
 # RES = přibalené soubory (app.html, katalog šablon); APP = složka pro data uživatele (projekty, vlastní šablony)
 RES = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +20,19 @@ APP = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.abs
 PROJ = os.path.join(APP, "projekty")
 TPL_FILE = os.path.join(APP, "sablony.json")
 PORT = int(os.environ.get("FOTOKAL_PORT", "8027"))
+CONFIG_FILE = os.path.join(APP, "nastaveni.json")
+
+def app_config():
+    c = {"jen_tento_pc": False}
+    try:
+        with open(CONFIG_FILE, encoding="utf-8") as f:
+            c.update(json.load(f))
+    except Exception:
+        pass
+    return c
+
+# Jen tento počítač = server poslouchá jen na 127.0.0.1 → Windows se neptají na firewall ani admin práva
+LOCAL_ONLY = "--local" in sys.argv or "--jen-tento-pc" in sys.argv or bool(app_config().get("jen_tento_pc"))
 IMG_EXT = (".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff", ".heic")
 os.makedirs(PROJ, exist_ok=True)
 LOCKS = {}
@@ -494,7 +507,15 @@ class H(http.server.BaseHTTPRequestHandler):
         if parts[0] != "api":
             return self.send(404, {"error": "nenalezeno"})
         if parts[1:] == ["version"]:
-            return self.send(200, {"version": __version__})
+            return self.send(200, {"version": __version__, "local": LOCAL_ONLY})
+        if parts[1:] == ["settings"]:
+            c = app_config()
+            if method == "POST":
+                b = self.body() or {}
+                if "jen_tento_pc" in b:
+                    c["jen_tento_pc"] = bool(b["jen_tento_pc"])
+                jsave(CONFIG_FILE, c)
+            return self.send(200, {**c, "running_local": LOCAL_ONLY})
         if parts[1:] == ["update"]:
             return self.send(200, check_update(force=bool(q.get("force"))))
         if parts[1:] == ["templates"]:
@@ -649,7 +670,7 @@ if __name__ == "__main__":
     srv = None
     for port in range(PORT, PORT + 20):
         try:
-            srv = http.server.ThreadingHTTPServer(("0.0.0.0", port), H); PORT = port; break
+            srv = http.server.ThreadingHTTPServer(("127.0.0.1" if LOCAL_ONLY else "0.0.0.0", port), H); PORT = port; break
         except OSError:
             continue
     if not srv:
@@ -657,7 +678,12 @@ if __name__ == "__main__":
     print(f"FotoKalendář {__version__} běží.")
     print(f"  Data (projekty, šablony): {APP}")
     print(f"  Na tomto PC:        http://localhost:{PORT}")
-    print(f"  Na mobilu (Wi-Fi):  http://{lan_ip()}:{PORT}")
+    if LOCAL_ONLY:
+        print("  Režim: jen tento počítač (sdílení na mobil je vypnuté)")
+    else:
+        print(f"  Na mobilu (Wi-Fi):  http://{lan_ip()}:{PORT}")
+        print("  Když se Windows zeptají na bránu firewall a nemáte admin práva, klikněte Zrušit –")
+        print("  na tomto PC vše funguje dál. Trvale vypnete v aplikaci: Nastavení aplikace → Jen tento počítač.")
     print("Ukončení: zavři toto okno.")
     if "--no-browser" not in sys.argv:
         threading.Timer(1.0, lambda: webbrowser.open(f"http://localhost:{PORT}")).start()

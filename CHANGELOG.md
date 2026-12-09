@@ -1,5 +1,8 @@
 # Změny
 
+## 1.2.0 – 2026-12-09
+- Nový režim **Jen tento počítač** (Nastavení aplikace na úvodní stránce, nebo spouštěč `FotoKalendar - jen tento pocitac.bat`): aplikace se neotevírá do sítě, takže Windows nežádají povolení brány firewall ani práva správce – vhodné pro služební počítače. Sdílení na mobil je v tomto režimu vypnuté.
+
 ## 1.1.0 – 2026-12-09
 - Export do tisku ukazuje průběh (ukazatel v rohu obrazovky) a po dokončení oznámí výsledek s tlačítkem **📂 Otevřít složku**.
 - Kontrola aktualizací: aplikace sama zjistí novou verzi na GitHubu a nabídne stažení; ruční kontrola odkazem v patičce úvodní stránky.

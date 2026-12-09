@@ -50,7 +50,7 @@ jobs:
         run: |
           $ver = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "dev" }
           New-Item -ItemType Directory -Force balik | Out-Null
-          Copy-Item dist\FotoKalendar.exe, LICENSE, README.md, CHANGELOG.md balik\
+          Copy-Item dist\FotoKalendar.exe, LICENSE, README.md, CHANGELOG.md, "FotoKalendar - jen tento pocitac.bat" balik\
           Copy-Item -Recurse docs balik\docs
           Compress-Archive -Path balik\* -DestinationPath "FotoKalendar-windows.zip"
           "ZIP=FotoKalendar-windows.zip" | Out-File -Append $env:GITHUB_ENV
