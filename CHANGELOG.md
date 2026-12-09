@@ -1,5 +1,8 @@
 # Změny
 
+## 1.5.0 – 2026-12-09
+- **Úprava data přímo v programu:** u každé fotky tlačítko *📅 Datum* (kalendář pro výběr data, zdroj data, vrácení původního). Fotky bez data mají výrazný štítek *⚠ chybí datum – doplnit*, odhadnutá data (z názvu souboru) jsou označená.
+
 ## 1.4.1 – 2026-12-09
 - **Automatická aktualizace:** tlačítko *⬇ Stáhnout a nainstalovat* stáhne novou verzi, nahradí program (projekty, výběry a šablony zůstanou) a aplikaci sám restartuje.
 - Okno **Připojit další zařízení** počítá i s jiným počítačem (stačí prohlížeč) a výrazně upozorňuje, že hlavní počítač musí zůstat zapnutý.

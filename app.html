@@ -248,18 +248,19 @@ function card(i){
  const est=i.dsrc!='exif';
  const info=document.createElement('div');
  info.innerHTML=`<div class="n">${esc(i.f)}</div><div class="m"><span class="dt" style="cursor:pointer;text-decoration:underline dotted" title="Změnit datum">${+i.date.slice(8,10)}. ${+i.date.slice(5,7)}. ${i.date.slice(0,4)}</span> · ${i.w}×${i.h}</div><div>
- ${est?`<span class="badge est" title="Datum z: ${esc(i.dsrc)}. Klikni pro změnu.">datum: ${esc(i.dsrc)}</span>`:''}
+ ${i.dsrc=='soubor'?`<span class="badge est crop" title="Fotka nemá datum z fotoaparátu. Klikni a doplň ho.">⚠ chybí datum – doplnit</span>`:i.dsrc=='nazev'?`<span class="badge est" title="Datum je odhadnuté z názvu souboru (u WhatsAppu jde o den přijetí). Klikni pro úpravu.">📅 datum z názvu souboru</span>`:i.dsrc=='ručně'?`<span class="badge est" title="Datum jste zadali ručně. Klikni pro úpravu.">📅 datum zadáno ručně</span>`:''}
  ${w!='U'&&cr.src=='auto'?`<span class="badge auto" title="Poměr stran neodpovídá. Při exportu se ořízne automaticky – nebo klikni na ✂ Ořez.">✂ ořízne se automaticky</span>`:''}
  ${cr.src=='ručně'?(Math.abs(cr.c[2]*i.w/(cr.c[3]*i.h)-ratio(w=='U'?'1':w))/ratio(w=='U'?'1':w)>0.015?'<span class="badge" title="Jiný poměr než šablona – okraje se doplní výplní">✂ vlastní poměr + výplň</span>':'<span class="badge">✂ oříznuto</span>'):''}
  ${low?`<span class="badge low" title="Výřez má ${cw} px, šablona chce ${t.w_px} px">nízké rozlišení (${cw} px)</span>`:''}
  ${(i.f in S.move)?'<span class="badge">přesunuto</span>':''}</div>`;
- d.appendChild(info);info.querySelectorAll('.est,.dt').forEach(e=>e.onclick=()=>editDate(i));
+ d.appendChild(info);info.querySelectorAll('.est,.dt').forEach(e=>e.onclick=()=>dateDlg(i));
  const b=document.createElement('div');b.className='btns';
  const mk=(t,on,f,cls)=>{const x=document.createElement('button');x.textContent=t;if(on)x.classList.add('on');if(cls)x.classList.add(cls);x.onclick=f;return x};
  const bo=mk(S.out[i.f]?'↩ Vrátit':'✕ Vyřadit',!!S.out[i.f],()=>{if(S.out[i.f])delete S.out[i.f];else{S.out[i.f]=1;for(const k in S.sel)if(S.sel[k]==i.f)delete S.sel[k]}save();render()},'x');
  if(S.out[i.f]){b.append(bo);d.appendChild(b);return d}
  if(w!='U')b.append(mk(isSel?'✓ Vybráno':'Vybrat',isSel,()=>{if(isSel)delete S.sel[w];else{for(const k in S.sel)if(S.sel[k]==i.f)delete S.sel[k];S.sel[w]=i.f}save();render()}));
  if(w!='U')b.append(mk('✂ Ořez',false,()=>cropEditor(i,w)));
+ b.append(mk('📅 Datum',false,()=>dateDlg(i)));
  b.append(bo);
  const sel=document.createElement('select');
  sel.innerHTML=`<option value="">Přesunout do…</option><option value="U" ${w=='U'?'selected':''}>Nezařazené${i.nat=='U'?' (původní)':''}</option>`+slotIds().map(x=>`<option value="${x}" ${x==w?'selected':''}>${esc(x=='T'?'Titulní strana':P.slots.find(s=>s.id==x).label)}${x==i.nat?' (podle data)':''} – ${stt(x)}</option>`).join('');
@@ -270,10 +271,20 @@ function card(i){
  if(isSel){const c=document.createElement('input');c.className='cap';if(T().caption_max)c.maxLength=T().caption_max;c.placeholder=`Popisek${T().caption_max?' (max '+T().caption_max+' znaků)':''}`;c.value=S.cap[i.f]||'';
   c.onchange=()=>{const v=c.value.trim();if(v)S.cap[i.f]=v;else delete S.cap[i.f];save()};d.appendChild(c)}
  return d}
-function editDate(i){const v=prompt('Datum pořízení (RRRR-MM-DD), prázdné = vrátit původní:',i.date.slice(0,10));if(v===null)return;
- if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return alert('Zadej datum ve tvaru 2026-03-19');
- const op={k:'date',id:i.f,v:v?v+'T12:00:00':null};if(v)S.date[i.f]=op.v;else delete S.date[i.f];LAST=clone(S);
- post(`api/p/${P.id}/ops`,[op]).then(()=>api('api/p/'+encodeURIComponent(P.id))).then(d=>{const y=scrollY;load(d);scrollTo(0,y)})}
+function dateDlg(i){
+ const orig=i.dsrc=='ručně'?null:i.date;const src={exif:'z fotoaparátu (EXIF) – spolehlivé',nazev:'odhad z názvu souboru (u WhatsAppu jde o den přijetí, ne pořízení)',soubor:'chybí – použito datum uložení souboru, které bývá nesprávné',['ručně']:'zadáno ručně'}[i.dsrc]||i.dsrc;
+ const url=`api/p/${encodeURIComponent(P.id)}/thumb/${i.f.split('/').map(encodeURIComponent).join('/')}`;
+ const m=modal(`<h2 style="margin-top:0">📅 Datum pořízení</h2><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:14px;max-width:620px">
+  <img src="${url}" style="max-width:200px;max-height:200px;border-radius:6px">
+  <div style="flex:1;min-width:240px"><div class="n">${esc(i.f)}</div><p class="m">Zdroj data: ${esc(src)}</p>
+  <label>Datum <input type="date" id="dD" value="${i.date.slice(0,10)}"></label>
+  <p class="m" style="font-size:12px">Podle data se fotka sama zařadí do správného týdne či měsíce. Původní soubor fotky se nemění – datum se uloží jen v projektu.</p>
+  ${(S.date||{})[i.f]?'<button id="dR">Vrátit původní datum</button>':''}
+  <div class="btns" style="margin-top:10px"><button class="pri" id="dOk">Uložit</button><button id="dNo">Zrušit</button></div></div></div>`);
+ const set=async v=>{const op={k:'date',id:i.f,v:v?v+'T12:00:00':null};if(v)S.date[i.f]=op.v;else delete S.date[i.f];LAST=clone(S);m.remove();
+  await post(`api/p/${P.id}/ops`,[op]);const d=await api('api/p/'+encodeURIComponent(P.id));const y=scrollY;load(d);scrollTo(0,y)};
+ $('#dNo',m).onclick=()=>m.remove();$('#dOk',m).onclick=()=>{const v=$('#dD',m).value;if(!v)return alert('Zadejte datum');set(v)};
+ if($('#dR',m))$('#dR',m).onclick=()=>set(null);setTimeout(()=>$('#dD',m).focus(),50)}
 $('#zoom').onclick=()=>$('#zoom').classList.add('hidden');
 
 /* ---------- ořez ---------- */

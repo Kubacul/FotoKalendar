@@ -63,7 +63,7 @@ Všechno jde později změnit přes **⚙ Nastavení**. Když do složky přidá
 2. **Název souboru** – např. `IMG_20260319_153000.jpg`, `PXL_20260319…`, `IMG-20260320-WA0007.jpg`. U WhatsAppu je to datum *přijetí*, ne pořízení.
 3. **Datum souboru** – poslední možnost, často nesprávné (štítek *datum: soubor*).
 
-Datum u jakékoli fotky změníte **kliknutím na datum** pod náhledem. Fotka se pak sama přeřadí. Prázdné pole vrátí původní datum.
+Datum u jakékoli fotky změníte tlačítkem **📅 Datum** (nebo kliknutím na datum či štítek pod náhledem): vyberete den v kalendáři a fotka se sama přeřadí. Okno ukáže i odkud datum pochází a umí vrátit původní. Fotky bez data mají červený štítek **⚠ chybí datum – doplnit**, data odhadnutá z názvu souboru štítek **📅 datum z názvu souboru**. Originální soubor fotky se nemění – datum se ukládá jen v projektu.
 
 ### Mapování na kalendář
 Den a měsíc z fotky se přenesou do roku kalendáře. Fotka z 19. 3. 2026 tedy patří do týdne (nebo měsíce), ve kterém leží 19. 3. 2027. Narozeniny a svátky tak sedí na stejné dny.
