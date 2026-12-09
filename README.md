@@ -4,7 +4,7 @@
 
 Ukážete složku s fotkami za celý rok a FotoKalendář je podle data pořízení sám rozřadí do týdnů nebo měsíců. Vy jen vyberete nejhezčí fotku pro každou stránku, ořízněte ji a jedním tlačítkem vyexportujete hotové soubory `000.jpg`, `001.jpg`, … přesně v rozměrech, které chce tiskárna.
 
-Aplikace běží na vašem počítači a otevírá se v prohlížeči. Na mobilu se k ní připojíte přes domácí Wi‑Fi, takže fotky můžete vybírat společně s rodinou. Fotky nikam neodcházejí a originály zůstávají beze změny.
+Aplikace běží na vašem počítači a otevírá se v prohlížeči. Z mobilu nebo jiného počítače se k ní připojíte přes domácí síť (stačí naskenovat QR kód), takže fotky můžete vybírat společně s rodinou. Fotky nikam neodcházejí a originály zůstávají beze změny.
 
 ![Projekt kalendáře](docs/img/02-projekt.png)
 
@@ -21,7 +21,9 @@ Aplikace běží na vašem počítači a otevírá se v prohlížeči. Na mobilu
   - po měsících,
   - netřídit.
 
-  Fotky bez data padají do kategorie **Nezařazené**.
+  Přepínají se jedním kliknutím na hlavní obrazovce. Fotky bez data padají do kategorie **Nezařazené**, datum jim doplníte přímo v programu (**📅 Datum**).
+- **Automatika**: **🪄 Roztřídit automaticky** (podle data nebo náhodně) a **✨ Vybrat automaticky** (všude nebo u jedné stránky; přednost mají fotky s lidmi a dobrým rozlišením). Vše jde vrátit zpět.
+- **Přehlednost i pro stovky fotek**: sekce týdnů, měsíců a Nezařazených jdou sbalit, program si to pamatuje.
 - **Výběr**: vybrat, vyřadit, přesunout. U každé stránky vidíte, jestli je volná, má kandidáty, nebo je vybraná.
 - **Osoby**: ke každé fotce napíšete, kdo je na ní, a hned vidíte, kolikrát je kdo v kalendáři (třeba aby tam byly všechny babičky a dědové).
 - **Ořez přímo v aplikaci**:
@@ -35,7 +37,8 @@ Aplikace běží na vašem počítači a otevírá se v prohlížeči. Na mobilu
 - **Popisky** k fotkám s hlídáním počtu znaků podle šablony.
 - **Export do tisku**: `000.jpg` (titulka) a `001…` v pořadí stránek, `popisky.txt` a `prehled.csv`.
 - **Mobil, další počítače a sdílení**: více lidí najednou přes domácí síť (QR kód pro mobil), změny se průběžně ukládají a synchronizují. Hlavní počítač musí být zapnutý.
-- **Automatické aktualizace** jedním tlačítkem, data zůstanou zachovaná.
+- **Režim „Jen tento počítač“** pro služební počítače – bez dotazu na firewall a práva správce.
+- **Nápověda přímo v aplikaci** (funguje i bez internetu) a **automatické aktualizace** jedním tlačítkem; data zůstanou zachovaná.
 
 ## Stažení a spuštění
 
@@ -66,7 +69,8 @@ Podrobně je vše popsané v [docs/NAVOD.md](docs/NAVOD.md). Jak přidat šablon
 
 | | | |
 |---|---|---|
-| ![Projekty](docs/img/01-projekty.png) | ![Ořez](docs/img/03-orez.png) | ![Mobil](docs/img/05-mobil.png) |
+| ![Projekty](docs/img/01-projekty.png) | ![Ořez s náhledem a výplní](docs/img/03-orez.png) | ![Mobil](docs/img/05-mobil.png) |
+| ![Nezařazené po měsících](docs/img/06-mesice.png) | ![Připojit další zařízení](docs/img/07-pripojit.png) | ![Export](docs/img/04-export.png) |
 
 ## Kde jsou moje data
 

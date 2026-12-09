@@ -35,7 +35,7 @@ Nejjednodušší je tlačítko **📱 Připojit další zařízení** (vpravo na
 Zaškrtnutím *otevřít rovnou tento projekt* se zařízení otevře přímo v rozpracovaném kalendáři. Na služebním počítači bez práv správce zapněte režim **Jen tento počítač** (viz Řešení problémů).
 
 Adresu pro mobil vypíše také černé okno aplikace, třeba `http://192.168.1.20:8027`.
-1. Mobil musí být připojený ke **stejné Wi‑Fi** jako počítač.
+1. Mobil nebo jiný počítač musí být ve **stejné síti** (Wi‑Fi nebo kabel) jako hlavní počítač.
 2. Adresu otevřete v prohlížeči na mobilu.
 3. Když se Windows při prvním spuštění zeptají na bránu firewall, povolte přístup pro **Soukromé sítě**.
 
