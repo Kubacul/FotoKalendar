@@ -107,7 +107,14 @@ Tlačítko **⬇ Export do tisku** nejdřív ukáže, které stránky ještě ne
 - `popisky.txt` – popisky v pořadí stránek, jeden na řádek,
 - `prehled.csv` – tabulka stránek, souborů, popisků a osob (otevřete v Excelu).
 
+Průběh exportu ukazuje okénko v pravém dolním rohu, mezitím můžete dál pracovat. Po dokončení okénko oznámí počet fotek a nabídne tlačítko **📂 Otevřít složku**, které otevře složku na počítači, kde aplikace běží.
+
 Tyto soubory pak nahrajete do objednávky u tiskárny, třeba v asistované objednávce u CDSM.
+
+## Aktualizace
+Aplikace si při otevření sama zjistí na GitHubu, jestli nevyšla nová verze. Pokud ano, nahoře se objeví pruh s odkazem **⬇ Stáhnout**. Ručně to ověříte odkazem *Zkontrolovat aktualizace* v patičce úvodní stránky.
+
+Aktualizace programu .exe: stáhněte nový zip a nahraďte jím `FotoKalendar.exe` ve své složce. Složky `projekty` a soubor `sablony.json` nechte být, vaše práce tak zůstane.
 
 ## 8. Data, záloha, přenos na jiný počítač
 - `projekty\<projekt>\project.json` – výběr, ořezy, popisky, osoby,

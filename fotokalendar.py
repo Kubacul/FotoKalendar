@@ -12,7 +12,7 @@ except ImportError:
     print("Chybí knihovna Pillow. Nainstaluj: py -m pip install pillow"); input("Enter pro konec"); sys.exit(1)
 Image.MAX_IMAGE_PIXELS = 400_000_000
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 FROZEN = getattr(sys, "frozen", False)
 # RES = přibalené soubory (app.html, katalog šablon); APP = složka pro data uživatele (projekty, vlastní šablony)
 RES = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -451,7 +451,7 @@ def run_export(pid):
             fh.write("\n".join(caps[1:] if tpl.get("title") else caps) + "\n")
         with open(os.path.join(out, "prehled.csv"), "w", encoding="utf-8-sig") as fh:
             fh.write("\n".join(rows) + "\n")
-        st["status"] = "hotovo"
+        st["status"] = "hotovo"; st["files"] = st["done"] - len(st["missing"])
     except Exception as e:
         traceback.print_exc(); st["status"] = "chyba: " + str(e)
 
@@ -495,6 +495,8 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.send(404, {"error": "nenalezeno"})
         if parts[1:] == ["version"]:
             return self.send(200, {"version": __version__})
+        if parts[1:] == ["update"]:
+            return self.send(200, check_update(force=bool(q.get("force"))))
         if parts[1:] == ["templates"]:
             if method == "POST":
                 t = self.body(); ts = user_templates(); t["id"] = t.get("id") or slug(t["name"])
@@ -588,7 +590,50 @@ class H(http.server.BaseHTTPRequestHandler):
                     EXPORTS[pid] = {"status": "běží", "done": 0, "total": 0}
                     threading.Thread(target=run_export, args=(pid,), daemon=True).start()
                 return self.send(200, EXPORTS.get(pid, {"status": "nic"}))
+            if sub == "open-export" and method == "POST":
+                d = export_dir(pid, p)
+                if not os.path.isdir(d):
+                    return self.send(404, {"error": "složka zatím neexistuje"})
+                try:
+                    open_folder(d); return self.send(200, {"ok": True})
+                except Exception as e:
+                    return self.send(500, {"error": str(e)})
         self.send(404, {"error": "nenalezeno"})
+
+# ---------------- aktualizace ----------------
+REPO = "Kubacul/FotoKalendar"
+_UPD = {"t": 0, "data": None}
+
+def _ver(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v or "0")[:3]) or (0,)
+
+def check_update(force=False):
+    """Zjistí na GitHubu nejnovější vydání (výsledek drží 6 hodin)."""
+    if not force and _UPD["data"] and time.time() - _UPD["t"] < 6 * 3600:
+        return _UPD["data"]
+    import urllib.request
+    out = {"current": __version__, "latest": None, "newer": False}
+    try:
+        req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/latest",
+                                     headers={"User-Agent": "FotoKalendar/" + __version__, "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(req, timeout=6) as r:
+            j = json.load(r)
+        zipa = next((a["browser_download_url"] for a in j.get("assets", []) if a["name"].endswith(".zip")), None)
+        out.update(latest=j.get("tag_name", "").lstrip("v"), url=j.get("html_url"), download=zipa,
+                   notes=(j.get("body") or "")[:3000], newer=_ver(j.get("tag_name")) > _ver(__version__))
+    except Exception as e:
+        if getattr(e, "code", None) != 404:  # 404 = zatím žádné vydání
+            out["error"] = str(e)
+    _UPD.update(t=time.time(), data=out)
+    return out
+
+def open_folder(path):
+    if os.name == "nt":
+        os.startfile(path)
+    elif sys.platform == "darwin":
+        import subprocess; subprocess.Popen(["open", path])
+    else:
+        import subprocess; subprocess.Popen(["xdg-open", path])
 
 def lan_ip():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)

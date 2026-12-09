@@ -1,5 +1,9 @@
 # Změny
 
+## 1.1.0 – 2026-12-09
+- Export do tisku ukazuje průběh (ukazatel v rohu obrazovky) a po dokončení oznámí výsledek s tlačítkem **📂 Otevřít složku**.
+- Kontrola aktualizací: aplikace sama zjistí novou verzi na GitHubu a nabídne stažení; ruční kontrola odkazem v patičce úvodní stránky.
+
 ## 1.0.0 – 2026-12-09
 První veřejná verze.
 - Projekty (rok, šablona, složka s fotkami), sdílení přes Wi‑Fi na mobil.

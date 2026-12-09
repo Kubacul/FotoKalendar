@@ -45,9 +45,12 @@ section h2{font-size:15px;margin:0 0 8px;display:flex;gap:10px;align-items:basel
 #cropRect{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px #0008;cursor:move}
 #cropRect .h{position:absolute;width:18px;height:18px;background:#fff;border:2px solid var(--acc);border-radius:50%}
 #cropRect .g{position:absolute;inset:0;background:linear-gradient(#fff6,#fff6) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 66.66% 0/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff6,#fff6) 0 66.66%/100% 1px no-repeat;pointer-events:none}
+#toast{position:fixed;right:14px;bottom:14px;z-index:30;background:#fff;border-radius:10px;box-shadow:0 4px 18px #0003;padding:12px 14px;width:min(340px,92vw);font-size:13px}
+#toast .bar{height:8px;background:#e5e5e5;border-radius:4px;overflow:hidden;margin:8px 0}#toast .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+#upd{background:#e8f1ff;border-bottom:1px solid #b9d0f5;padding:8px 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 @media (max-width:700px){header{position:static}main{padding:8px}.card{width:calc(50% - 5px)}.ph{height:150px}}
 </style></head><body>
-<div id="root"></div>
+<div id="upd" class="hidden"></div><div id="root"></div><div id="toast" class="hidden"></div>
 <div id="zoom" class="modal hidden"><img></div>
 <script>
 const $=(s,e=document)=>e.querySelector(s);
@@ -69,7 +72,8 @@ async function home(){
  <section><h2>Projekty</h2><div class="plist">${ps.map(p=>`<div class="pr"><div><b><a href="#p/${encodeURIComponent(p.id)}">${esc(p.name)}</a></b><div class="m">${p.year} · ${esc(p.template)} · vybráno ${p.selected}<br>${esc(p.source)}</div></div><button onclick="location.hash='#p/${encodeURIComponent(p.id)}'">Otevřít</button></div>`).join('')||'<div class="m">Zatím žádný projekt.</div>'}</div>
  <div class="btns" style="margin-top:10px"><button class="pri" id="newP">+ Nový projekt</button><button id="newT">+ Nová šablona</button></div></section>
  <section><h2>Šablony</h2>${groups(ts).map(([g,l])=>`<details ${g=='Vlastní šablony'?'open':''}><summary style="cursor:pointer;font-weight:600;margin:6px 0">${esc(g)} (${l.length})</summary>${l.map(t=>`<div class="m" style="margin:4px 0 4px 14px"><b style="color:#222">${esc(t.name)}</b> – ${TYP[t.type]}, ${t.count} stran, fotka ${t.slot.w_mm}×${t.slot.h_mm} mm (${t.slot.w_px}×${t.slot.h_px} px)${t.title?`, titulka ${t.title.w_mm}×${t.title.h_mm} mm (${t.title.w_px}×${t.title.h_px} px)`:', bez titulky'}${t.caption_max?`, popisek max ${t.caption_max} znaků`:''}${t.note?` <i>(${esc(t.note)})</i>`:''} <a href="#" data-edit="${esc(t.id)}">${t.source=='cdsm'?'kopírovat a upravit':'upravit'}</a></div>`).join('')}</details>`).join('')}</section>
- <p class="m" style="font-size:12px">FotoKalendář <span id="ver"></span> · © 2026 Jakub Culek · jen pro osobní použití · <a href="https://github.com/Kubacul/FotoKalendar" target="_blank">github.com/Kubacul/FotoKalendar</a></p></main>`;
+ <p class="m" style="font-size:12px">FotoKalendář <span id="ver"></span> · © 2026 Jakub Culek · jen pro osobní použití · <a href="https://github.com/Kubacul/FotoKalendar" target="_blank">github.com/Kubacul/FotoKalendar</a> · <a href="#" id="chkUpd">Zkontrolovat aktualizace</a></p></main>`;
+ $('#chkUpd').onclick=e=>{e.preventDefault();manualUpdate()};
  api('api/version').then(v=>{const e=$('#ver');if(e)e.textContent=v.version}).catch(()=>{});
  $('#newP').onclick=()=>newProject(ts);$('#newT').onclick=()=>editTemplate();
  document.querySelectorAll('[data-edit]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=clone(ts.find(t=>t.id==a.dataset.edit));if(t.source=='cdsm'){delete t.id;delete t.source;t.name+=' (upraveno)'}editTemplate(t)});
@@ -333,17 +337,41 @@ function cropEditor(i,sid){
 }
 
 /* ---------- export ---------- */
+let EXPT=null;
 function exportDlg(){
  const miss=slotIds().filter(id=>!chosen(id));const autoN=slotIds().filter(id=>chosen(id)&&cropOf(P.byF[S.sel[id]]||{},id).src=='auto').length;
  const m=modal(`<h2 style="margin-top:0">Export do tisku</h2><div style="font-size:13px;max-width:560px">
  Vytvoří složku <b>${esc(P.export_dir)}</b> s fotkami <b>${T().title?'000.jpg (titulka), ':''}001–${String(P.slots.length).padStart(3,'0')}.jpg</b> oříznutými na rozměr šablony, soubor <b>popisky.txt</b> (popisky v pořadí) a <b>prehled.csv</b>. Originály zůstanou beze změny.
  ${miss.length?`<p style="color:#c62828">Nevybráno ${miss.length}: ${miss.slice(0,12).map(slotName).map(esc).join(', ')}${miss.length>12?'…':''}</p>`:'<p style="color:#2e7d32">Vše vybráno ✓</p>'}
  ${autoN?`<p>${autoN} vybraných fotek nemá ruční ořez – oříznou se automatickým návrhem.</p>`:''}
- <div id="eSt" class="m"></div><div class="btns"><button class="pri" id="eGo">Spustit export</button><button id="eNo">Zavřít</button></div></div>`);
+ <div class="btns"><button class="pri" id="eGo">Spustit export</button><button id="eNo">Zavřít</button></div></div>`);
  $('#eNo',m).onclick=()=>m.remove();
- $('#eGo',m).onclick=async()=>{$('#eGo',m).disabled=true;try{await post(`api/p/${P.id}/export`)}catch(e){}
-  const tick=async()=>{const r=await api(`api/p/${P.id}/export`);$('#eSt',m).textContent=`${r.status} ${r.done||0}/${r.total||'?'}`;if(r.status=='běží')setTimeout(tick,700);
-   else{$('#eSt',m).innerHTML=`<b>${esc(r.status)}</b> – ${esc(r.dir||'')}${r.missing&&r.missing.length?'<br>Chybí: '+r.missing.map(esc).join(', '):''}`;$('#eGo',m).disabled=false}};tick()};
+ $('#eGo',m).onclick=async()=>{m.remove();try{await post(`api/p/${P.id}/export`)}catch(e){}watchExport(P.id,P.name)};
 }
+function watchExport(pid,name){
+ const t=$('#toast');t.classList.remove('hidden');clearTimeout(EXPT);
+ const tick=async()=>{let r;try{r=await api(`api/p/${pid}/export`)}catch(e){EXPT=setTimeout(tick,1500);return}
+  if(r.status=='běží'){const pc=r.total?Math.round(r.done/r.total*100):0;
+   t.innerHTML=`<b>⏳ Exportuji „${esc(name)}“…</b><div class="bar"><i style="width:${pc}%"></i></div><span class="m">${r.done||0} z ${r.total||'?'} stran · můžeš dál pracovat</span>`;EXPT=setTimeout(tick,700)}
+  else if(r.status=='hotovo'){t.innerHTML=`<b style="color:#2e7d32">✅ Export je hotový</b><div class="m" style="margin:6px 0">${r.files} fotek${r.missing&&r.missing.length?`, <span style="color:#c62828">bez fotky: ${r.missing.length} stran</span>`:''}<br><span style="word-break:break-all">${esc(r.dir||'')}</span></div>
+   <div class="btns"><button class="pri" id="tOpen">📂 Otevřít složku</button><button id="tClose">Zavřít</button></div>`;
+   $('#tOpen',t).onclick=()=>post(`api/p/${pid}/open-export`).catch(e=>alert(e.message));$('#tClose',t).onclick=()=>t.classList.add('hidden');
+   try{new Notification&&Notification.permission=='granted'&&new Notification('FotoKalendář – export je hotový')}catch(e){}}
+  else{t.innerHTML=`<b style="color:#c62828">❌ Export se nepovedl</b><div class="m" style="margin:6px 0">${esc(r.status)}</div><div class="btns"><button id="tClose">Zavřít</button></div>`;$('#tClose',t).onclick=()=>t.classList.add('hidden')}};
+ tick()}
+
+/* ---------- aktualizace ---------- */
+async function checkUpdate(force){
+ try{const u=await api('api/update'+(force?'?force=1':''));const b=$('#upd');
+  if(u.newer){let skip=null;try{skip=localStorage.getItem('fk-upd-skip')}catch(e){}
+   if(!force&&skip==u.latest)return u;
+   b.innerHTML=`<b>🎉 Je dostupná nová verze ${esc(u.latest)}</b> <span class="m">(máte ${esc(u.current)})</span>
+    ${u.download?`<a href="${esc(u.download)}" target="_blank">⬇ Stáhnout</a>`:''}<a href="${esc(u.url)}" target="_blank">Co je nového</a>
+    <span style="flex:1"></span><button id="uSkip">Připomenout příště</button>`;
+   b.classList.remove('hidden');$('#uSkip').onclick=()=>{try{localStorage.setItem('fk-upd-skip',u.latest)}catch(e){}b.classList.add('hidden')}}
+  return u}catch(e){return null}}
+async function manualUpdate(){const u=await checkUpdate(true);
+ if(!u||u.error)alert('Nepodařilo se spojit s GitHubem. Zkontroluj připojení k internetu.');else if(!u.newer)alert(`Máte nejnovější verzi (${u.current}).`)}
+checkUpdate();
 route();
 </script></body></html>
