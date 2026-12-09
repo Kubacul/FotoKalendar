@@ -22,6 +22,23 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
+      - name: Kontrola verze a poznámky k vydání
+        if: github.ref_type == 'tag'
+        shell: python
+        run: |
+          import os, re
+          tag = os.environ["GITHUB_REF_NAME"].lstrip("v")
+          src = open("fotokalendar.py", encoding="utf-8").read()
+          ver = re.search(r'__version__ = "([^"]+)"', src).group(1)
+          if ver != tag:
+              raise SystemExit(f"Tag {tag} neodpovídá __version__ {ver} ve fotokalendar.py")
+          log = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(r"^## " + re.escape(ver) + r".*?$(.*?)(?=^## |\Z)", log, re.S | re.M)
+          notes = (m.group(1).strip() if m else "") or "Viz CHANGELOG.md"
+          notes += "\n\n**Stažení:** `FotoKalendar-" + ver + "-windows.zip` níže – rozbalte a spusťte `FotoKalendar.exe`. Návod: [docs/NAVOD.md](https://github.com/Kubacul/FotoKalendar/blob/main/docs/NAVOD.md)"
+          open("notes.md", "w", encoding="utf-8").write(notes)
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              f.write(f"RELNAME=FotoKalendář {ver}\n")
       - name: Sestavení FotoKalendar.exe
         run: >
           pyinstaller --onefile --console --name FotoKalendar
@@ -46,4 +63,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ env.ZIP }}
-          body_path: CHANGELOG.md
+          name: ${{ env.RELNAME }}
+          body_path: notes.md

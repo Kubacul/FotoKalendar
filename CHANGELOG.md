@@ -14,7 +14,3 @@ První veřejná verze.
 - Ořez v aplikaci s automatickým návrhem, volbou poměru stran a živým náhledem.
 - Výplň okrajů při jiném poměru: rozmazané okolí, průměrná barva, bílá, černá, vlastní barva.
 - Export do tisku: 000.jpg (titulka), 001…, popisky.txt, prehled.csv.
-
----
-**Jak vydat novou verzi (pro autora):** na GitHubu *Releases → Draft a new release*, nový tag `vX.Y.Z`, *Publish release*.
-Akce „Sestavení pro Windows“ sama přiloží `FotoKalendar-vX.Y.Z-windows.zip` s programem .exe.
