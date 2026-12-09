@@ -1,0 +1,47 @@
+name: Sestavení pro Windows
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Závislosti
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Sestavení FotoKalendar.exe
+        run: >
+          pyinstaller --onefile --console --name FotoKalendar
+          --add-data "app.html;."
+          --add-data "sablony_cdsm.json;."
+          fotokalendar.py
+      - name: Balíček zip
+        shell: pwsh
+        run: |
+          $ver = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "dev" }
+          New-Item -ItemType Directory -Force balik | Out-Null
+          Copy-Item dist\FotoKalendar.exe, LICENSE, README.md, CHANGELOG.md balik\
+          Copy-Item -Recurse docs balik\docs
+          Compress-Archive -Path balik\* -DestinationPath "FotoKalendar-$ver-windows.zip"
+          "ZIP=FotoKalendar-$ver-windows.zip" | Out-File -Append $env:GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FotoKalendar-windows
+          path: ${{ env.ZIP }}
+      - name: Vydání (Release)
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ZIP }}
+          body_path: CHANGELOG.md

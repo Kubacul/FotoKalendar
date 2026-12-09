@@ -1,0 +1,132 @@
+# Návod k použití FotoKalendáře
+
+## Obsah
+1. [Spuštění](#1-spuštění)
+2. [Práce na mobilu a sdílení](#2-práce-na-mobilu-a-sdílení)
+3. [Nový projekt](#3-nový-projekt)
+4. [Jak se fotky řadí](#4-jak-se-fotky-řadí)
+5. [Výběr fotek](#5-výběr-fotek)
+6. [Ořez](#6-ořez)
+7. [Export do tisku](#7-export-do-tisku)
+8. [Data, záloha, přenos na jiný počítač](#8-data-záloha-přenos-na-jiný-počítač)
+9. [Řešení problémů](#9-řešení-problémů)
+
+---
+
+## 1. Spuštění
+- **Windows (.exe):** spusťte `FotoKalendar.exe`.
+- **Ze zdrojových kódů:** spusťte `spustit.bat`, nebo v příkazovém řádku `python fotokalendar.py`.
+
+Otevře se černé okno a po chvíli i prohlížeč s adresou `http://localhost:8027`. Okno je server aplikace. Musí zůstat otevřené po celou dobu práce, zavřením aplikaci ukončíte.
+
+Když je port 8027 obsazený, aplikace si sama vezme další volný (8028, …). Přesnou adresu vždy vypíše v okně.
+
+## 2. Práce na mobilu a sdílení
+Okno aplikace vypíše také adresu pro mobil, třeba `http://192.168.1.20:8027`.
+1. Mobil musí být připojený ke **stejné Wi‑Fi** jako počítač.
+2. Adresu otevřete v prohlížeči na mobilu.
+3. Když se Windows při prvním spuštění zeptají na bránu firewall, povolte přístup pro **Soukromé sítě**.
+
+Na jednom projektu může pracovat víc lidí najednou. Změny se ukládají okamžitě a u ostatních se objeví do několika sekund (vpravo nahoře svítí 🟢 *uloženo a sdíleno*). Počítač musí po celou dobu běžet.
+
+## 3. Nový projekt
+Na úvodní stránce klikněte na **+ Nový projekt** a vyplňte:
+
+| Pole | Význam |
+|---|---|
+| Název | Libovolný název, třeba *Kalendář 2028 pro babičku*. |
+| Rok kalendáře | Rok, pro který kalendář tisknete. Fotky se mapují na data v tomto roce. |
+| Šablona | Typ kalendáře a rozměry fotek (viz [SABLONY.md](SABLONY.md)). Pod výběrem se ukáže shrnutí. |
+| Složka s fotkami | Složka, ve které máte fotky připravené. Tlačítko **Procházet…** pomůže ji najít. |
+| Včetně podsložek | Načte i fotky z podsložek. |
+| Řazení fotek | Viz kapitola 4. |
+| Fotky bez data do Nezařazené | Fotky bez data z fotoaparátu se nezařadí podle data uložení souboru, které bývá nespolehlivé. |
+
+Všechno jde později změnit přes **⚙ Nastavení**. Když do složky přidáte nebo z ní odeberete fotky, klikněte na **↻ Načíst složku znovu**.
+
+## 4. Jak se fotky řadí
+
+### Datum pořízení
+1. **EXIF** – datum z fotoaparátu nebo mobilu. Je nejspolehlivější.
+2. **Název souboru** – např. `IMG_20260319_153000.jpg`, `PXL_20260319…`, `IMG-20260320-WA0007.jpg`. U WhatsAppu je to datum *přijetí*, ne pořízení.
+3. **Datum souboru** – poslední možnost, často nesprávné (štítek *datum: soubor*).
+
+Datum u jakékoli fotky změníte **kliknutím na datum** pod náhledem. Fotka se pak sama přeřadí. Prázdné pole vrátí původní datum.
+
+### Mapování na kalendář
+Den a měsíc z fotky se přenesou do roku kalendáře. Fotka z 19. 3. 2026 tedy patří do týdne (nebo měsíce), ve kterém leží 19. 3. 2027. Narozeniny a svátky tak sedí na stejné dny.
+
+U týdenních kalendářů je první stránka týden, ve kterém je 1. ledna. U roku 2027 je to týden 28. 12. 2026 – 3. 1. 2027.
+
+### Režimy řazení
+- **Podle data rovnou do stránek** – fotky se samy rozřadí do týdnů, čtrnáctidenních období nebo měsíců.
+- **Podle měsíců** – nic se nepřiřazuje, v Nezařazených jsou fotky seskupené podle měsíce pořízení. Vhodné, když chcete vybírat ručně.
+- **Netřídit** – všechno je v Nezařazených.
+
+Fotky oříznuté přesně na poměr titulní strany se zařadí rovnou do sekce **Titulní strana**.
+
+## 5. Výběr fotek
+Nahoře je mřížka všech stránek:
+- **zelená** – fotka je vybraná,
+- **oranžová** – jsou tu kandidáti, ale nic vybraného,
+- **červená** – stránka je prázdná,
+- **šedá** – Nezařazené.
+
+Kliknutím na políčko skočíte na danou stránku.
+
+U každé fotky jsou tyto ovládací prvky:
+- **Vybrat** – fotka pro tuto stránku. Na stránku jde vybrat jen jedna fotka.
+- **✂ Ořez** – viz kapitola 6.
+- **✕ Vyřadit** – fotka zmizí ze seznamu. Ukážete ji znovu tlačítkem *Zobrazit vyřazené*, vrátíte přes *↩ Vrátit*.
+- **Přesunout do…** – přesun fotky na jinou stránku, na titulní stranu nebo do Nezařazených. U každé stránky ukazuje stav (✅ vybráno, 🟡 počet fotek, ⬜ volný).
+- **Kdo je na fotce** – jména oddělená čárkou. Nahoře uvidíte přehled, kolikrát je kdo ve výběru, a pole *Hledat* najde fotky podle jména.
+- **Popisek** – objeví se u vybrané fotky. Maximální délku hlídá šablona.
+
+Tlačítko **Jen nevybrané** skryje hotové stránky.
+
+## 6. Ořez
+Ořez nemění originál, ukládá se jen rámeček. Při exportu se fotky oříznou podle něj. Fotky bez ručního ořezu se oříznou automatickým návrhem.
+
+V okně ořezu najdete:
+- **Rámeček** – posunete tažením, velikost měníte za rohy.
+- **✨ Navrhnout automaticky** – najde výřez s lidmi a detaily a mírně preferuje horní část fotky.
+- **⤢ Co největší** – největší možný výřez ve zvoleném poměru.
+- **Poměr stran** – výchozí je podle šablony (doporučeno). Lze přepnout na titulku, původní poměr fotky, 1:1, 3:2, 4:3, 16:9 a další, **Volný** nebo **Vlastní…** (např. 5:4).
+- **Výplň okrajů** – když má výřez jiný poměr než šablona, doplní se okraje:
+  - *Navázat rozmazaným okolím* (doporučeno) – okolí fotky rozmazané, plynule navazuje,
+  - *Průměrná barva fotky*,
+  - *Bílá*, *Černá*, *Vlastní barva*.
+- **Náhled výsledku** – přesně to, co půjde do tisku.
+- Údaj **výřez … px** upozorní, když má výřez méně pixelů, než šablona doporučuje. Fotka pak může být v tisku méně ostrá.
+
+## 7. Export do tisku
+Tlačítko **⬇ Export do tisku** nejdřív ukáže, které stránky ještě nemají fotku. Po spuštění vytvoří složku (výchozí umístění je `<složka s fotkami>\Do tisku – <název projektu>`, změníte ho v Nastavení) a v ní:
+
+- `000.jpg` – titulní strana (pokud ji šablona má),
+- `001.jpg`, `002.jpg`, … – fotky v pořadí stránek, oříznuté na rozměr šablony (u velkých fotek nejvýš na dvojnásobek požadovaných pixelů),
+- `popisky.txt` – popisky v pořadí stránek, jeden na řádek,
+- `prehled.csv` – tabulka stránek, souborů, popisků a osob (otevřete v Excelu).
+
+Tyto soubory pak nahrajete do objednávky u tiskárny, třeba v asistované objednávce u CDSM.
+
+## 8. Data, záloha, přenos na jiný počítač
+- `projekty\<projekt>\project.json` – výběr, ořezy, popisky, osoby,
+- `projekty\<projekt>\cache\` – náhledy (dají se smazat, vytvoří se znovu),
+- `sablony.json` – vaše vlastní šablony.
+
+Na jiný počítač stačí zkopírovat celou složku programu. Když tam mají fotky jinou cestu, opravte ji v **⚙ Nastavení → Složka s fotkami**.
+
+## 9. Řešení problémů
+
+**Mobil se nepřipojí.**
+1. Ověřte, že je mobil na stejné Wi‑Fi (ne na mobilních datech nebo síti pro hosty).
+2. Povolte FotoKalendář ve firewallu Windows pro soukromé sítě.
+3. Zkuste adresu z okna aplikace opsat přesně, včetně čísla portu.
+
+**Fotky se zařadily špatně.** Podívejte se na štítek u data. *datum: soubor* nebo *datum: nazev* znamená odhad. Klikněte na datum a opravte ho.
+
+**Nezobrazují se nové fotky.** Klikněte na **↻ Načíst složku znovu**.
+
+**Windows hlásí „ochránil váš počítač“.** Program není digitálně podepsaný. Klikněte na *Další informace → Přesto spustit*.
+
+**Fotky z mobilu ve formátu HEIC.** Převeďte je na JPG, například přímo v telefonu nastavením fotoaparátu na „nejkompatibilnější“.

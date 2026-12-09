@@ -1,0 +1,12 @@
+# Změny
+
+## 1.0.0 – 2026-12-09
+První veřejná verze.
+- Projekty (rok, šablona, složka s fotkami), sdílení přes Wi‑Fi na mobil.
+- Šablony: týdenní, čtrnáctidenní, měsíční, dvouměsíční a volné strany; katalog 57 šablon CDSM.
+- Automatické řazení podle data z EXIFu nebo z názvu souboru, ruční oprava data.
+- Režimy řazení: podle data do stránek / podle měsíců / netřídit; kategorie Nezařazené.
+- Výběr fotky pro stránku, vyřazení, přesun, jména osob se statistikou, popisky.
+- Ořez v aplikaci s automatickým návrhem, volbou poměru stran a živým náhledem.
+- Výplň okrajů při jiném poměru: rozmazané okolí, průměrná barva, bílá, černá, vlastní barva.
+- Export do tisku: 000.jpg (titulka), 001…, popisky.txt, prehled.csv.

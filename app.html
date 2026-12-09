@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FotoKalendář</title>
+<style>
+:root{--ok:#2e7d32;--warn:#e0a100;--bad:#c62828;--bg:#f6f5f2;--card:#fff;--ink:#222;--muted:#777;--acc:#1f5fbf}
+*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #ddd;padding:8px 14px}
+h1{font-size:18px;margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}h1 small{font-weight:400;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:3px}
+.cell{font-size:11px;text-align:center;padding:4px 0;border-radius:4px;cursor:pointer;color:#fff;font-weight:600;white-space:nowrap;overflow:hidden}
+.cell.ok{background:var(--ok)}.cell.cand{background:var(--warn)}.cell.empty{background:var(--bad)}.cell.wide{grid-column:span 2}
+.legend,.tools,#people,#sync{font-size:12px;color:#444;margin-top:5px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+button{font:inherit;font-size:13px;border:1px solid #bbb;background:#fff;border-radius:6px;padding:3px 9px;cursor:pointer}
+button.on{background:#222;color:#fff;border-color:#222}button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+input,select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid #bbb;border-radius:6px}
+main{padding:10px 14px 80px;max-width:1500px}
+section{background:var(--card);border-radius:10px;padding:10px 12px;margin:10px 0;box-shadow:0 1px 2px #0001}
+section h2{font-size:15px;margin:0 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}section h2 small{font-weight:400;color:var(--muted);font-size:12px}
+.st{font-size:11px;padding:1px 6px;border-radius:8px;color:#fff}
+.cards{display:flex;flex-wrap:wrap;gap:10px}
+.card{width:196px;border:2px solid transparent;border-radius:8px;padding:4px;background:#fafafa;font-size:11px}
+.card.sel{border-color:var(--ok);background:#eef7ee}.card.out{opacity:.45}
+.ph{width:100%;height:176px;background:#eee;border-radius:5px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in}
+.ph .cr{background-repeat:no-repeat;max-width:100%;max-height:100%}
+.n{font-weight:600;font-size:12px;word-break:break-all}.m{color:var(--muted)}
+.badge{display:inline-block;font-size:10px;padding:0 4px;border-radius:4px;margin:1px 2px 0 0;background:#eee}
+.badge.low{background:#fde0e0;color:#a00}.badge.est{background:#fff3cd;cursor:pointer}.badge.crop{background:#c62828;color:#fff;font-weight:600}.badge.auto{background:#e3ecfb;color:#1f4f9f}
+.btns{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.btns button{font-size:11px;padding:2px 6px}.btns button.x{color:#a00}
+.card select{font-size:11px;max-width:100%;padding:2px}
+.card input.who,.card input.cap{width:100%;font-size:11px;margin-top:3px;padding:3px}.card input.cap{border-color:var(--ok)}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:#000b;z-index:20;display:flex;align-items:center;justify-content:center;padding:10px}
+.box{background:#fff;border-radius:10px;padding:14px;max-width:96vw;max-height:96vh;overflow:auto}
+#zoom img{max-width:94vw;max-height:94vh}
+.form{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:13px;min-width:min(560px,90vw)}
+.form .full{grid-column:1/3}
+.plist .pr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #eee}
+.fsl{max-height:300px;overflow:auto;border:1px solid #ddd;border-radius:6px;font-size:13px}
+.fsl div{padding:4px 8px;cursor:pointer}.fsl div:hover{background:#eef}
+/* ořez */
+#cropWrap{position:relative;display:inline-block;touch-action:none;user-select:none;max-width:90vw}
+#cropWrap img{display:block;max-width:min(90vw,880px);max-height:70vh}
+#cropRect{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px #0008;cursor:move}
+#cropRect .h{position:absolute;width:18px;height:18px;background:#fff;border:2px solid var(--acc);border-radius:50%}
+#cropRect .g{position:absolute;inset:0;background:linear-gradient(#fff6,#fff6) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 66.66% 0/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff6,#fff6) 0 66.66%/100% 1px no-repeat;pointer-events:none}
+@media (max-width:700px){header{position:static}main{padding:8px}.card{width:calc(50% - 5px)}.ph{height:150px}}
+</style></head><body>
+<div id="root"></div>
+<div id="zoom" class="modal hidden"><img></div>
+<script>
+const $=(s,e=document)=>e.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(u,o)=>{const r=await fetch(u,o&&o.body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o.body)}:o);const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j};
+const post=(u,b)=>api(u,{body:b??{}});
+const TYP={weekly:'týdenní',biweekly:'čtrnáctidenní',monthly:'měsíční',bimonthly:'dvouměsíční',free:'volné strany'};
+const groups=ts=>{const m=new Map();for(const t of ts){const g=t.group||'Vlastní šablony';if(!m.has(g))m.set(g,[]);m.get(g).push(t)}return[...m]};
+const KEYS=['sel','who','cap','move','out','date','crop','fill'];
+let P=null,S=null,LAST=null,VER=-1,F={q:'',open:false,out:false},CNT={},POLL=null;
+
+function route(){clearInterval(POLL);const h=location.hash;if(h.startsWith('#p/'))openProject(decodeURIComponent(h.slice(3)));else home()}
+window.onhashchange=route;
+
+/* ---------- domů ---------- */
+async function home(){
+ const [ps,ts]=await Promise.all([api('api/projects'),api('api/templates')]);
+ $('#root').innerHTML=`<header><h1>FotoKalendář <small>výběr a příprava fotek do kalendářů</small></h1></header><main>
+ <section><h2>Projekty</h2><div class="plist">${ps.map(p=>`<div class="pr"><div><b><a href="#p/${encodeURIComponent(p.id)}">${esc(p.name)}</a></b><div class="m">${p.year} · ${esc(p.template)} · vybráno ${p.selected}<br>${esc(p.source)}</div></div><button onclick="location.hash='#p/${encodeURIComponent(p.id)}'">Otevřít</button></div>`).join('')||'<div class="m">Zatím žádný projekt.</div>'}</div>
+ <div class="btns" style="margin-top:10px"><button class="pri" id="newP">+ Nový projekt</button><button id="newT">+ Nová šablona</button></div></section>
+ <section><h2>Šablony</h2>${groups(ts).map(([g,l])=>`<details ${g=='Vlastní šablony'?'open':''}><summary style="cursor:pointer;font-weight:600;margin:6px 0">${esc(g)} (${l.length})</summary>${l.map(t=>`<div class="m" style="margin:4px 0 4px 14px"><b style="color:#222">${esc(t.name)}</b> – ${TYP[t.type]}, ${t.count} stran, fotka ${t.slot.w_mm}×${t.slot.h_mm} mm (${t.slot.w_px}×${t.slot.h_px} px)${t.title?`, titulka ${t.title.w_mm}×${t.title.h_mm} mm (${t.title.w_px}×${t.title.h_px} px)`:', bez titulky'}${t.caption_max?`, popisek max ${t.caption_max} znaků`:''}${t.note?` <i>(${esc(t.note)})</i>`:''} <a href="#" data-edit="${esc(t.id)}">${t.source=='cdsm'?'kopírovat a upravit':'upravit'}</a></div>`).join('')}</details>`).join('')}</section>
+ <p class="m" style="font-size:12px">FotoKalendář <span id="ver"></span> · © 2026 Jakub Culek · jen pro osobní použití · <a href="https://github.com/Kubacul/FotoKalendar" target="_blank">github.com/Kubacul/FotoKalendar</a></p></main>`;
+ api('api/version').then(v=>{const e=$('#ver');if(e)e.textContent=v.version}).catch(()=>{});
+ $('#newP').onclick=()=>newProject(ts);$('#newT').onclick=()=>editTemplate();
+ document.querySelectorAll('[data-edit]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=clone(ts.find(t=>t.id==a.dataset.edit));if(t.source=='cdsm'){delete t.id;delete t.source;t.name+=' (upraveno)'}editTemplate(t)});
+}
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box">${html}</div>`;document.body.appendChild(m);m.onclick=e=>{if(e.target==m)m.remove()};return m}
+function newProject(ts,pre){
+ const y=new Date().getFullYear()+1;
+ const m=modal(`<h2 style="margin-top:0">${pre?'Nastavení projektu':'Nový projekt'}</h2><div class="form">
+  <label>Název</label><input id="fN" value="${esc(pre?.name||'Kalendář '+y)}">
+  <label>Rok kalendáře</label><input id="fY" type="number" value="${pre?.year||y}">
+  <label>Šablona</label><select id="fT">${groups(ts).map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(t=>`<option value="${esc(t.id)}" ${pre&&pre.template.id==t.id?'selected':''}>${esc(t.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+  <label></label><div id="fTi" class="m" style="font-size:12px"></div>
+  <label>Složka s fotkami</label><div style="display:flex;gap:4px"><input id="fS" style="flex:1" value="${esc(pre?.source||'')}" placeholder="např. D:\\Fotky\\Kalendář 2028"><button id="fB">Procházet…</button></div>
+  <label></label><label><input type="checkbox" id="fR" ${pre?.recursive?'checked':''}> včetně podsložek</label>
+  <label>Řazení fotek</label><select id="fO"><option value="slot">Podle data rovnou do stránek kalendáře</option><option value="month">Podle měsíců – vybírám a přiřazuji ručně</option><option value="none">Netřídit – vše do Nezařazené</option></select>
+  <label></label><label><input type="checkbox" id="fX" ${pre?.noexif_u===false?'':'checked'}> fotky bez data z fotoaparátu (EXIF) dávat do Nezařazené</label>
+  ${pre?`<label>Složka pro export</label><input id="fE" value="${esc(pre.export_dir||'')}">`:''}
+  <div class="full fsl hidden" id="fsl"></div>
+  <div class="full btns"><button class="pri" id="fOk">${pre?'Uložit':'Vytvořit'}</button><button id="fNo">Zrušit</button></div></div>`);
+ $('#fNo',m).onclick=()=>m.remove();$('#fO',m).value=pre?.sort||'slot';
+ const ti=()=>{const t=ts.find(x=>x.id==$('#fT',m).value);$('#fTi',m).textContent=t?`${TYP[t.type]}, ${t.count} stran, fotka ${t.slot.w_mm}×${t.slot.h_mm} mm${t.title?', titulka '+t.title.w_mm+'×'+t.title.h_mm+' mm':''}${t.note?' – '+t.note:''}`:''};$('#fT',m).onchange=ti;ti();
+ $('#fB',m).onclick=()=>browse($('#fS',m).value,$('#fsl',m),v=>$('#fS',m).value=v);
+ $('#fOk',m).onclick=async()=>{const b={name:$('#fN',m).value.trim(),year:+$('#fY',m).value,source:$('#fS',m).value.trim(),recursive:$('#fR',m).checked,sort:$('#fO',m).value,noexif_u:$('#fX',m).checked};
+  if(!b.name||!b.source)return alert('Vyplň název a složku');
+  try{if(pre){b.template=ts.find(t=>t.id==$('#fT',m).value);if($('#fE',m))b.export_dir=$('#fE',m).value.trim();const r=await post(`api/p/${P.id}/settings`,b);m.remove();load(r)}
+   else{b.template=$('#fT',m).value;const r=await post('api/projects',b);m.remove();location.hash='#p/'+encodeURIComponent(r.id)}}catch(e){alert(e.message)}};
+}
+async function browse(path,el,pick){
+ el.classList.remove('hidden');
+ try{const r=await api('api/fs?path='+encodeURIComponent(path||''));
+  el.innerHTML=(r.path?`<div style="background:#f3f3f3"><b>${esc(r.path)}</b> – ${r.images} fotek <button data-pick>Vybrat tuto složku</button></div><div data-go="${esc(r.parent)}">⬆ o úroveň výš</div>`:'')+r.dirs.map(d=>`<div data-go="${esc(d.path)}">📁 ${esc(d.name)}</div>`).join('');
+  el.querySelectorAll('[data-go]').forEach(d=>d.onclick=()=>browse(d.dataset.go,el,pick));
+  const b=el.querySelector('[data-pick]');if(b)b.onclick=()=>{pick(r.path);el.classList.add('hidden')};
+ }catch(e){el.innerHTML=`<div>${esc(e.message)}</div><div data-go="">začít znovu</div>`;el.querySelector('[data-go]').onclick=()=>browse('',el,pick)}
+}
+function editTemplate(t){
+ t=t||{name:'',type:'weekly',count:53,slot:{w_mm:116,h_mm:130,w_px:1083,h_px:1214},title:{w_mm:200,h_mm:138,w_px:2362,h_px:1630},caption_max:83,note:''};
+ const m=modal(`<h2 style="margin-top:0">${t.id?'Upravit šablonu':'Nová šablona'}</h2><div class="form">
+ <label>Název</label><input id="tN" value="${esc(t.name)}">
+ <label>Typ</label><select id="tY"><option value="weekly">týdenní (řazení podle týdne)</option><option value="biweekly">čtrnáctidenní (po 2 týdnech)</option><option value="monthly">měsíční (podle měsíce)</option><option value="bimonthly">dvouměsíční</option><option value="free">volné strany (bez data)</option></select>
+ <label>Počet stran</label><input id="tC" type="number" value="${t.count}">
+ <label>Fotka – mm</label><div><input id="sWm" type="number" step="0.1" style="width:80px" value="${t.slot.w_mm}"> × <input id="sHm" type="number" step="0.1" style="width:80px" value="${t.slot.h_mm}"> (šířka × výška)</div>
+ <label>Fotka – px</label><div><input id="sWp" type="number" style="width:80px" value="${t.slot.w_px}"> × <input id="sHp" type="number" style="width:80px" value="${t.slot.h_px}"> <button id="sCalc" title="Dopočítat px pro 300 dpi">= 300 dpi</button></div>
+ <label>Titulní strana</label><label><input type="checkbox" id="tT" ${t.title?'checked':''}> má titulku</label>
+ <label>Titulka – mm</label><div><input id="tWm" type="number" step="0.1" style="width:80px" value="${t.title?.w_mm||''}"> × <input id="tHm" type="number" step="0.1" style="width:80px" value="${t.title?.h_mm||''}"></div>
+ <label>Titulka – px</label><div><input id="tWp" type="number" style="width:80px" value="${t.title?.w_px||''}"> × <input id="tHp" type="number" style="width:80px" value="${t.title?.h_px||''}"> <button id="tCalc">= 300 dpi</button></div>
+ <label>Popisek max. znaků</label><input id="tM" type="number" value="${t.caption_max||''}">
+ <label>Poznámka / odkaz</label><input id="tP" value="${esc(t.note||'')}">
+ <div class="full btns"><button class="pri" id="tOk">Uložit šablonu</button><button id="tNo">Zrušit</button></div></div>`);
+ $('#tY',m).value=t.type;$('#tNo',m).onclick=()=>m.remove();
+ const px=mm=>Math.round(mm/25.4*300);
+ $('#sCalc',m).onclick=()=>{$('#sWp',m).value=px(+$('#sWm',m).value);$('#sHp',m).value=px(+$('#sHm',m).value)};
+ $('#tCalc',m).onclick=()=>{$('#tWp',m).value=px(+$('#tWm',m).value);$('#tHp',m).value=px(+$('#tHm',m).value)};
+ $('#tOk',m).onclick=async()=>{const n=x=>+$(x,m).value;
+  const nt={id:t.id,name:$('#tN',m).value.trim(),type:$('#tY',m).value,count:n('#tC'),slot:{w_mm:n('#sWm'),h_mm:n('#sHm'),w_px:n('#sWp'),h_px:n('#sHp')},
+   title:$('#tT',m).checked?{w_mm:n('#tWm'),h_mm:n('#tHm'),w_px:n('#tWp'),h_px:n('#tHp')}:null,caption_max:n('#tM')||null,note:$('#tP',m).value};
+  if(!nt.name||!nt.slot.w_px||!nt.slot.h_px)return alert('Vyplň název a rozměry v px');await post('api/templates',nt);m.remove();home()};
+}
+
+/* ---------- projekt ---------- */
+async function openProject(id){
+ $('#root').innerHTML='<main><section>Načítám projekt a připravuji náhledy…</section></main>';
+ try{load(await api('api/p/'+encodeURIComponent(id)))}catch(e){$('#root').innerHTML=`<main><section>Chyba: ${esc(e.message)} <a href="#">zpět</a></section></main>`}
+}
+function load(data){P=data;S=data.state;VER=data.version;LAST=clone(S);P.byF={};P.items.forEach(i=>P.byF[i.f]=i);build();render();
+ clearInterval(POLL);POLL=setInterval(poll,4000)}
+const clone=o=>JSON.parse(JSON.stringify(o));
+async function poll(){try{const r=await api(`api/p/${P.id}/state?v=${VER}`);setSync(true);if(r.same)return;applyState(r)}catch(e){setSync(false)}}
+function applyState(r){VER=r.version;const a=document.activeElement;if(a&&a.tagName=='INPUT'&&a.id!='q')return;
+ if(JSON.stringify(r.state)===JSON.stringify(S))return;S=r.state;LAST=clone(S);const y=scrollY;render();scrollTo(0,y)}
+function setSync(ok){const e=$('#sync');if(e){e.textContent=ok?'🟢 uloženo a sdíleno':'🔴 server nedostupný';e.style.color=ok?'#2e7d32':'#c62828'}}
+function save(){const ops=[];
+ for(const k of KEYS){const a=LAST[k]||{},b=S[k]||{};for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
+  if(k=='crop'){const x=a[id]||{},y=b[id]||{};for(const s of new Set([...Object.keys(x),...Object.keys(y)]))if(JSON.stringify(x[s])!==JSON.stringify(y[s]))ops.push({k,id,sub:s,v:y[s]??null})}
+  else if(JSON.stringify(a[id])!==JSON.stringify(b[id]))ops.push({k,id,v:b[id]??null})}}
+ LAST=clone(S);if(!ops.length)return;post(`api/p/${P.id}/ops`,ops).then(r=>{VER=r.version;setSync(true)}).catch(()=>setSync(false))}
+
+const T=()=>P.template;
+const ratio=sid=>sid=='T'?T().title.w_px/T().title.h_px:T().slot.w_px/T().slot.h_px;
+const tgt=sid=>sid=='T'?T().title:T().slot;
+const wk=i=>{if(i.f in S.move)return String(S.move[i.f]);for(const k in S.sel)if(S.sel[k]==i.f)return k;return i.nat};
+const slotIds=()=>[...(T().title?['T']:[]),...P.slots.map(s=>s.id)];
+const slotName=id=>id=='T'?'Titulní strana':id=='U'?'Nezařazené':(s=>s.label+(s.sub?' ('+s.sub+')':''))(P.slots.find(s=>s.id==id));
+const chosen=id=>S.sel[id];
+function cropOf(i,sid){const k=sid=='T'?'T':'S';const c=(S.crop[i.f]||{})[k];if(c)return{c,src:'ručně'};
+ if(i.shape==k)return{c:[0,0,1,1],src:'hotovo'};return{c:null,src:'auto'}}
+
+function build(){
+ $('#root').innerHTML=`<header><h1><a href="#" style="text-decoration:none">◀</a> ${esc(P.name)} <small>${P.year} · ${esc(T().name)} · ${P.items.length} fotek</small></h1>
+ <div class="grid" id="grid"></div>
+ <div class="legend"><span><b style="background:var(--ok)"></b>vybráno</span><span><b style="background:var(--warn)"></b>jsou kandidáti</span><span><b style="background:var(--bad)"></b>nic</span><span id="stats"></span></div>
+ <div id="people"></div>
+ <div class="tools"><input id="q" placeholder="Hledat osobu / soubor…" style="width:180px"><button id="fOpen">Jen nevybrané</button><button id="fOut">Zobrazit vyřazené</button>
+ <button id="bScan">↻ Načíst složku znovu</button><button id="bSet">⚙ Nastavení</button><button id="bExp" class="pri">⬇ Export do tisku</button><span id="sync"></span></div></header><main id="main"></main>`;
+ $('#q').oninput=e=>{F.q=e.target.value;render()};
+ $('#fOpen').onclick=e=>{F.open=!F.open;e.target.classList.toggle('on',F.open);render()};
+ $('#fOut').onclick=e=>{F.out=!F.out;e.target.classList.toggle('on',F.out);render()};
+ $('#bScan').onclick=async()=>{$('#bScan').textContent='Načítám…';load(await post(`api/p/${P.id}/scan`))};
+ $('#bSet').onclick=async()=>newProject(await api('api/templates'),P);
+ $('#bExp').onclick=exportDlg;
+}
+function stt(id){if(chosen(id))return '✅ vybráno';const n=CNT[id]||0;return n?'🟡 '+n+(n==1?' fotka':n<5?' fotky':' fotek'):'⬜ volný'}
+function render(){
+ CNT={};for(const i of P.items)if(!S.out[i.f]){const w=wk(i);CNT[w]=(CNT[w]||0)+1}
+ const g=$('#grid');g.innerHTML='';let ok=0,empty=0;
+ {const d=document.createElement('div');d.className='cell wide';d.style.background='#777';d.textContent='Nezař. '+(CNT.U||0);d.title='Nezařazené fotky';d.onclick=()=>{const e=document.getElementById('s-U');e&&e.scrollIntoView({behavior:'smooth',block:'start'})};g.appendChild(d)}
+ for(const id of slotIds()){const st=chosen(id)?'ok':(CNT[id]?'cand':'empty');if(st=='ok')ok++;if(st=='empty')empty++;
+  const d=document.createElement('div');d.className='cell '+st+(id=='T'?' wide':'');const sl0=P.slots.find(s=>s.id==id);d.textContent=id=='T'?'Titulka':(T().type=='weekly'?sl0.label.replace('Týden ',''):T().type=='biweekly'?sl0.label.replace('Týdny ',''):(T().type=='monthly'||T().type=='bimonthly')?sl0.label.slice(0,3):id);if(T().type=='biweekly')d.classList.add('wide');
+  d.title=slotName(id)+' · '+(CNT[id]||0)+' fotek';d.onclick=()=>{const e=document.getElementById('s-'+id);e&&e.scrollIntoView({behavior:'smooth',block:'start'})};g.appendChild(d)}
+ const tot=slotIds().length;$('#stats').textContent=`Vybráno ${ok}/${tot} · prázdných ${empty} · nezařazených ${CNT.U||0}`;
+ people();
+ const m=$('#main');m.innerHTML='';const q=F.q.trim().toLowerCase();
+ const match=i=>!q||(S.who[i.f]||'').toLowerCase().includes(q)||i.f.toLowerCase().includes(q);
+ const MN=['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
+ // Nezařazené – vždy nahoře
+ {let ps=P.items.filter(i=>wk(i)=='U');const nOut=ps.filter(i=>S.out[i.f]).length;if(!F.out)ps=ps.filter(i=>!S.out[i.f]);ps=ps.filter(match);
+  if(ps.length||P.sort!='slot'){
+   const s=document.createElement('section');s.id='s-U';
+   s.innerHTML=`<h2>Nezařazené fotky <small>${P.sort=='none'?'fotky se netřídí – přiřaď je přes „Přesunout do…“':P.sort=='month'?'seskupené podle měsíce pořízení – přiřaď je přes „Přesunout do…“':'fotky bez spolehlivého data nebo mimo kalendář – přiřaď je přes „Přesunout do…“'}</small><span class="st" style="background:#777">${ps.length}</span>${nOut&&!F.out?`<small>(${nOut} vyřazeno)</small>`:''}</h2>`;
+   const groups=new Map();
+   for(const i of ps){let g='Všechny fotky';if(P.sort=='month'){g=(i.dsrc=='soubor'&&!(i.f in S.date))?'Bez data z fotoaparátu':i.date.slice(0,7)}else if(i.dsrc=='soubor'&&!(i.f in S.date))g='Bez data z fotoaparátu';else if(P.sort=='slot')g='Mimo kalendář';
+    if(!groups.has(g))groups.set(g,[]);groups.get(g).push(i)}
+   const keys=[...groups.keys()].sort((a,b)=>a.startsWith('Bez')?1:b.startsWith('Bez')?-1:a<b?-1:1);
+   for(const g of keys){if(keys.length>1||P.sort=='month'){const hh=document.createElement('h3');hh.style.cssText='font-size:13px;margin:10px 0 6px';hh.textContent=/^\d{4}-\d{2}$/.test(g)?MN[+g.slice(5)-1]+' '+g.slice(0,4):g;hh.innerHTML+=` <small style="font-weight:400;color:#777">(${groups.get(g).length})</small>`;s.appendChild(hh)}
+    const cs=document.createElement('div');cs.className='cards';groups.get(g).forEach(i=>cs.appendChild(card(i)));s.appendChild(cs)}
+   if(!ps.length){const e=document.createElement('div');e.className='m';e.style.fontSize='12px';e.textContent='Všechno je zařazené.';s.appendChild(e)}
+   m.appendChild(s)}}
+ for(const id of slotIds()){
+  let ps=P.items.filter(i=>wk(i)==id);const nOut=ps.filter(i=>S.out[i.f]).length;if(!F.out)ps=ps.filter(i=>!S.out[i.f]);ps=ps.filter(match);
+  if(F.open&&chosen(id))continue;if(q&&!ps.length)continue;
+  const s=document.createElement('section');s.id='s-'+id;const st=chosen(id)?['vybráno','var(--ok)']:(ps.length?['vybrat','var(--warn)']:['nic nemáme','var(--bad)']);
+  const sl=P.slots.find(x=>x.id==id);const t=tgt(id);
+  s.innerHTML=`<h2>${esc(id=='T'?'Titulní strana':sl.label)} <small>${sl&&sl.sub?esc(sl.sub)+' · ':''}fotka ${t.w_mm}×${t.h_mm} mm, min. ${t.w_px}×${t.h_px} px</small><span class="st" style="background:${st[1]}">${st[0]}</span>${nOut&&!F.out?`<small>(${nOut} vyřazeno)</small>`:''}</h2>`;
+  const cs=document.createElement('div');cs.className='cards';ps.forEach(i=>cs.appendChild(card(i)));
+  if(!ps.length)cs.innerHTML='<div class="m" style="font-size:12px">Zatím žádná fotka – přesuň sem nějakou přes „Přesunout do…“.</div>';
+  s.appendChild(cs);m.appendChild(s)}
+}
+function people(){const cnt={};const ch=new Set(Object.values(S.sel));
+ for(const [f,w] of Object.entries(S.who))for(const n of w.split(/[,;]+/).map(x=>x.trim()).filter(Boolean)){const k=n.toLowerCase();cnt[k]=cnt[k]||{n,a:0,s:0};cnt[k].a++;if(ch.has(f))cnt[k].s++}
+ const l=Object.values(cnt).sort((a,b)=>b.s-a.s||b.a-a.a);
+ $('#people').innerHTML=l.length?'Osoby (ve výběru / označeno): '+l.map(x=>`<span><b>${esc(x.n)}</b> ${x.s}/${x.a}</span>`).join(' · '):'Osoby: u fotky napiš do pole „Kdo je na fotce“.'}
+function thumbBox(i,sid,h){
+ const {c}=cropOf(i,sid);const url=`api/p/${encodeURIComponent(P.id)}/thumb/${i.f.split('/').map(encodeURIComponent).join('/')}`;
+ if(!c||sid=='U'){const im=new Image();im.loading='lazy';im.src=url;im.style.cssText='max-width:100%;max-height:100%';return im}
+ const r=(c[2]*i.w)/(c[3]*i.h);const R=ratio(sid);
+ const crop=(bw,bh)=>{const d=document.createElement('div');d.className='cr';d.style.cssText=`width:${bw}px;height:${bh}px;background-image:url("${url}");background-size:${100/c[2]}% ${100/c[3]}%;background-position:${c[2]<1?c[0]/(1-c[2])*100:0}% ${c[3]<1?c[1]/(1-c[3])*100:0}%`;return d};
+ if(Math.abs(r-R)/R<=0.015){const bw=Math.min(180,h*r);return crop(bw,bw/r)}
+ // náhled s výplní okrajů
+ const ow=Math.min(180,h*R),oh=ow/R;const o=document.createElement('div');o.style.cssText=`position:relative;width:${ow}px;height:${oh}px;overflow:hidden;display:flex;align-items:center;justify-content:center`;
+ const fm=(S.fill||{})[i.f]||'blur';
+ if(fm=='blur'){const b=new Image();b.src=url;b.style.cssText='position:absolute;inset:-10%;width:120%;height:120%;object-fit:cover;filter:blur(8px) brightness(.88)';o.appendChild(b)}
+ else if(fm=='avg'){o.style.background='#888';avgColor(url,c).then(col=>o.style.background=col)}
+ else o.style.background=fm;
+ const inner=r>R?crop(ow,ow/r):crop(oh*r,oh);inner.style.position='relative';o.appendChild(inner);return o}
+const AVG={};
+function avgColor(url,c){const key=url+c.join();if(AVG[key])return Promise.resolve(AVG[key]);return new Promise(res=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');cv.width=cv.height=1;const x=cv.getContext('2d');
+ x.drawImage(im,c[0]*im.naturalWidth,c[1]*im.naturalHeight,c[2]*im.naturalWidth,c[3]*im.naturalHeight,0,0,1,1);const d=x.getImageData(0,0,1,1).data;res(AVG[key]=`rgb(${d[0]},${d[1]},${d[2]})`)};im.src=url})}
+function card(i){
+ const d=document.createElement('div');const w=wk(i);const isSel=S.sel[w]==i.f;
+ d.className='card'+(isSel?' sel':'')+(S.out[i.f]?' out':'');
+ const ph=document.createElement('div');ph.className='ph';ph.appendChild(thumbBox(i,w,170));ph.onclick=()=>{const z=$('#zoom');z.querySelector('img').src=`api/p/${encodeURIComponent(P.id)}/preview/${i.f.split('/').map(encodeURIComponent).join('/')}`;z.classList.remove('hidden')};d.appendChild(ph);
+ const cr=cropOf(i,w);const t=tgt(w=='U'?'1':w);const cw=cr.c?Math.round(cr.c[2]*i.w):null;
+ const low=cr.c&&cw<t.w_px&&Math.abs(cr.c[2]*i.w/(cr.c[3]*i.h)-ratio(w=='U'?'1':w))/ratio(w=='U'?'1':w)<=0.015;
+ const est=i.dsrc!='exif';
+ const info=document.createElement('div');
+ info.innerHTML=`<div class="n">${esc(i.f)}</div><div class="m"><span class="dt" style="cursor:pointer;text-decoration:underline dotted" title="Změnit datum">${+i.date.slice(8,10)}. ${+i.date.slice(5,7)}. ${i.date.slice(0,4)}</span> · ${i.w}×${i.h}</div><div>
+ ${est?`<span class="badge est" title="Datum z: ${esc(i.dsrc)}. Klikni pro změnu.">datum: ${esc(i.dsrc)}</span>`:''}
+ ${w!='U'&&cr.src=='auto'?`<span class="badge auto" title="Poměr stran neodpovídá. Při exportu se ořízne automaticky – nebo klikni na ✂ Ořez.">✂ ořízne se automaticky</span>`:''}
+ ${cr.src=='ručně'?(Math.abs(cr.c[2]*i.w/(cr.c[3]*i.h)-ratio(w=='U'?'1':w))/ratio(w=='U'?'1':w)>0.015?'<span class="badge" title="Jiný poměr než šablona – okraje se doplní výplní">✂ vlastní poměr + výplň</span>':'<span class="badge">✂ oříznuto</span>'):''}
+ ${low?`<span class="badge low" title="Výřez má ${cw} px, šablona chce ${t.w_px} px">nízké rozlišení (${cw} px)</span>`:''}
+ ${(i.f in S.move)?'<span class="badge">přesunuto</span>':''}</div>`;
+ d.appendChild(info);info.querySelectorAll('.est,.dt').forEach(e=>e.onclick=()=>editDate(i));
+ const b=document.createElement('div');b.className='btns';
+ const mk=(t,on,f,cls)=>{const x=document.createElement('button');x.textContent=t;if(on)x.classList.add('on');if(cls)x.classList.add(cls);x.onclick=f;return x};
+ const bo=mk(S.out[i.f]?'↩ Vrátit':'✕ Vyřadit',!!S.out[i.f],()=>{if(S.out[i.f])delete S.out[i.f];else{S.out[i.f]=1;for(const k in S.sel)if(S.sel[k]==i.f)delete S.sel[k]}save();render()},'x');
+ if(S.out[i.f]){b.append(bo);d.appendChild(b);return d}
+ if(w!='U')b.append(mk(isSel?'✓ Vybráno':'Vybrat',isSel,()=>{if(isSel)delete S.sel[w];else{for(const k in S.sel)if(S.sel[k]==i.f)delete S.sel[k];S.sel[w]=i.f}save();render()}));
+ if(w!='U')b.append(mk('✂ Ořez',false,()=>cropEditor(i,w)));
+ b.append(bo);
+ const sel=document.createElement('select');
+ sel.innerHTML=`<option value="">Přesunout do…</option><option value="U" ${w=='U'?'selected':''}>Nezařazené${i.nat=='U'?' (původní)':''}</option>`+slotIds().map(x=>`<option value="${x}" ${x==w?'selected':''}>${esc(x=='T'?'Titulní strana':P.slots.find(s=>s.id==x).label)}${x==i.nat?' (podle data)':''} – ${stt(x)}</option>`).join('');
+ sel.onchange=()=>{if(sel.value==='')return;const v=sel.value;for(const k in S.sel)if(S.sel[k]==i.f)delete S.sel[k];if(v==i.nat)delete S.move[i.f];else S.move[i.f]=v;save();render()};
+ b.append(sel);d.appendChild(b);
+ const who=document.createElement('input');who.className='who';who.placeholder='Kdo je na fotce';who.value=S.who[i.f]||'';
+ who.onchange=()=>{const v=who.value.trim();if(v)S.who[i.f]=v;else delete S.who[i.f];save();people()};d.appendChild(who);
+ if(isSel){const c=document.createElement('input');c.className='cap';if(T().caption_max)c.maxLength=T().caption_max;c.placeholder=`Popisek${T().caption_max?' (max '+T().caption_max+' znaků)':''}`;c.value=S.cap[i.f]||'';
+  c.onchange=()=>{const v=c.value.trim();if(v)S.cap[i.f]=v;else delete S.cap[i.f];save()};d.appendChild(c)}
+ return d}
+function editDate(i){const v=prompt('Datum pořízení (RRRR-MM-DD), prázdné = vrátit původní:',i.date.slice(0,10));if(v===null)return;
+ if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return alert('Zadej datum ve tvaru 2026-03-19');
+ const op={k:'date',id:i.f,v:v?v+'T12:00:00':null};if(v)S.date[i.f]=op.v;else delete S.date[i.f];LAST=clone(S);
+ post(`api/p/${P.id}/ops`,[op]).then(()=>api('api/p/'+encodeURIComponent(P.id))).then(d=>{const y=scrollY;load(d);scrollTo(0,y)})}
+$('#zoom').onclick=()=>$('#zoom').classList.add('hidden');
+
+/* ---------- ořez ---------- */
+function cropEditor(i,sid){
+ const t=tgt(sid);const R0=ratio(sid);let c=(cropOf(i,sid).c||null);
+ const ar=i.w/i.h;// poměr fotky v px
+ const PRE=[['tpl',`Šablona ${t.w_mm}:${t.h_mm} (doporučeno)`,R0]];
+ if(T().title&&sid!='T')PRE.push(['tit',`Titulka ${T().title.w_mm}:${T().title.h_mm}`,ratio('T')]);
+ if(sid=='T')PRE.push(['slot',`Fotka v kalendáři ${T().slot.w_mm}:${T().slot.h_mm}`,ratio('1')]);
+ PRE.push(['orig',`Původní fotky (${i.w}:${i.h})`,ar],['1:1','1:1 čtverec',1],['3:2','3:2',1.5],['2:3','2:3',2/3],['4:3','4:3',4/3],['3:4','3:4',3/4],['16:9','16:9',16/9],['9:16','9:16',9/16],['free','Volný (bez poměru)',null],['custom','Vlastní…',null]);
+ let R=R0,mode='tpl';
+ if(c){const cr=c[2]*i.w/(c[3]*i.h);if(Math.abs(cr-R0)/R0>0.015){const f=PRE.find(p=>p[2]&&Math.abs(cr-p[2])/p[2]<0.015);if(f){mode=f[0];R=f[2]}else{mode='free';R=null}}}
+ const m=modal(`<h2 style="margin:0 0 8px">Ořez – ${esc(i.f)} <small style="font-weight:400;color:#777">${esc(slotName(sid))}</small></h2>
+ <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start"><div id="cropWrap"><img id="cImg" src="api/p/${encodeURIComponent(P.id)}/preview/${i.f.split('/').map(encodeURIComponent).join('/')}"><div id="cropRect"><div class="g"></div></div></div>
+ <div style="font-size:12px;color:#555;width:220px">Náhled výsledku (${t.w_mm}×${t.h_mm} mm)<canvas id="cPrev" style="display:block;margin-top:4px;width:220px;box-shadow:0 1px 4px #0004;background:#fff"></canvas>
+ <div id="cFillBox" style="margin-top:8px">Výplň okrajů<br><select id="cFill" style="width:100%"><option value="blur">Navázat rozmazaným okolím (doporučeno)</option><option value="avg">Průměrná barva fotky</option><option value="#ffffff">Bílá</option><option value="#000000">Černá</option><option value="custom">Vlastní barva…</option></select>
+ <input type="color" id="cCol" value="#ffffff" style="width:100%;margin-top:4px;display:none"></div></div></div>
+ <div class="btns" style="margin-top:8px;align-items:center"><label style="font-size:12px">Poměr stran <select id="cR">${PRE.map(p=>`<option value="${p[0]}">${esc(p[1])}</option>`).join('')}</select></label>
+ <button id="cAuto">✨ Navrhnout automaticky</button><button id="cMax">⤢ Co největší</button><button id="cDel">Zrušit ruční ořez</button></div>
+ <div class="btns" style="align-items:center"><span id="cInfo" class="m" style="font-size:12px"></span><span style="flex:1"></span><button id="cNo">Storno</button><button class="pri" id="cOk">Uložit ořez</button></div>`);
+ const img=$('#cImg',m),rect=$('#cropRect',m),sel=$('#cR',m);sel.value=mode;
+ let fill=(S.fill||{})[i.f]||'blur';const fs=$('#cFill',m),cc=$('#cCol',m);
+ if(['blur','avg','#ffffff','#000000'].includes(fill))fs.value=fill;else{fs.value='custom';cc.value=fill;cc.style.display='block'}
+ fs.onchange=()=>{if(fs.value=='custom'){cc.style.display='block';fill=cc.value}else{cc.style.display='none';fill=fs.value}preview()};cc.oninput=()=>{fill=cc.value;preview()};
+ const cv=$('#cPrev',m);
+ const preview=()=>{if(!c||!img.naturalWidth)return;const PW=440,PH=Math.round(PW/R0);cv.width=PW;cv.height=PH;cv.style.height=(220/R0)+'px';const x=cv.getContext('2d');
+  const sx=c[0]*img.naturalWidth,sy=c[1]*img.naturalHeight,sw=c[2]*img.naturalWidth,sh=c[3]*img.naturalHeight,cr=sw/sh;
+  const diff=Math.abs(cr-R0)/R0>0.015;$('#cFillBox',m).style.opacity=diff?1:.4;
+  if(!diff){x.drawImage(img,sx,sy,sw,sh,0,0,PW,PH);return}
+  let px=(PW-sw*Math.min(PW/sw,PH/sh))/2,py=(PH-sh*Math.min(PW/sw,PH/sh))/2;const kk=Math.min(PW/sw,PH/sh);
+  if(fill=='blur'){const IW=img.naturalWidth,IH=img.naturalHeight;let ew=cr>R0?sw:sh*R0,eh=cr>R0?sw/R0:sh;const k=Math.max(ew/IW,eh/IH,1);ew/=k;eh/=k;
+   const x0=Math.min(Math.max(0,sx+sw/2-ew/2),IW-ew),y0=Math.min(Math.max(0,sy+sh/2-eh/2),IH-eh);
+   const t=document.createElement('canvas');t.width=Math.max(1,PW/10|0);t.height=Math.max(1,PH/10|0);t.getContext('2d').drawImage(img,x0,y0,ew,eh,0,0,t.width,t.height);
+   x.imageSmoothingQuality='high';x.drawImage(t,0,0,PW,PH);x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,0,PW,PH);
+   if(k==1){px=(sx-x0)/ew*PW;py=(sy-y0)/eh*PH}}
+  else{let col=fill;if(fill=='avg'){const t=document.createElement('canvas');t.width=t.height=1;const tx=t.getContext('2d');tx.drawImage(img,sx,sy,sw,sh,0,0,1,1);const d=tx.getImageData(0,0,1,1).data;col=`rgb(${d[0]},${d[1]},${d[2]})`}x.fillStyle=col;x.fillRect(0,0,PW,PH)}
+  x.drawImage(img,sx,sy,sw,sh,px,py,sw*kk,sh*kk)};
+ ['nw','ne','sw','se'].forEach(k=>{const h=document.createElement('div');h.className='h';h.dataset.k=k;h.style.cssText=`${k[0]=='n'?'top':'bottom'}:-10px;${k[1]=='w'?'left':'right'}:-10px;cursor:${k}-resize`;rect.appendChild(h)});
+ const fit=r=>{if(!r)return[0,0,1,1];let w,h;if(ar>r){h=1;w=r/ar}else{w=1;h=ar/r}return[(1-w)/2,(1-h)/2,w,h]};
+ // přepočet výřezu na nový poměr se zachováním středu
+ const reshape=r=>{if(!r||!c)return;const cx=c[0]+c[2]/2,cy=c[1]+c[3]/2;let w=c[2],h=w*ar/r;if(h>1){h=1;w=h*r/ar}if(w>1){w=1;h=w*ar/r}
+  c=[Math.min(Math.max(0,cx-w/2),1-w),Math.min(Math.max(0,cy-h/2),1-h),w,h]};
+ const draw=()=>{const W=img.clientWidth,H=img.clientHeight;rect.style.left=c[0]*W+'px';rect.style.top=c[1]*H+'px';rect.style.width=c[2]*W+'px';rect.style.height=c[3]*H+'px';
+  const pw=Math.round(c[2]*i.w),ph=Math.round(c[3]*i.h),cr=pw/ph,diff=Math.abs(cr-R0)/R0>0.015;
+  $('#cInfo',m).innerHTML=`výřez ${pw}×${ph} px ${pw<t.w_px&&!diff?`<b style="color:#c62828">– méně než ${t.w_px} px</b>`:'✓'}${diff?` · <b style="color:#b26a00">jiný poměr než šablona – okraje se doplní podle volby „Výplň okrajů“</b>`:''}`;preview()};
+ const auto=async()=>{$('#cInfo',m).textContent='hledám…';const r=await api(`api/p/${encodeURIComponent(P.id)}/autocrop/${i.f.split('/').map(encodeURIComponent).join('/')}?r=${R||R0}`);c=r.crop;if(!R)reshape(R0);draw()};
+ sel.onchange=()=>{let v=sel.value;if(v=='custom'){const s=prompt('Poměr stran šířka:výška (např. 5:4 nebo 116:130):','5:4');const mm=s&&s.match(/^\s*(\d+(?:[.,]\d+)?)\s*[:x×\/]\s*(\d+(?:[.,]\d+)?)\s*$/);
+   if(!mm){sel.value=mode;return}R=parseFloat(mm[1].replace(',','.'))/parseFloat(mm[2].replace(',','.'));const o=document.createElement('option');o.value='c'+R;o.textContent='Vlastní '+mm[1]+':'+mm[2];sel.insertBefore(o,sel.lastChild);sel.value=o.value;mode=o.value}
+  else{mode=v;const p=PRE.find(p=>p[0]==v);R=p?p[2]:null}
+  if(R){reshape(R)}draw()};
+ img.onload=()=>{if(!c)auto();else draw()};if(img.complete&&img.naturalWidth){if(!c)auto();else draw()}
+ window.addEventListener('resize',draw);
+ let drag=null;
+ rect.addEventListener('pointerdown',e=>{e.preventDefault();rect.setPointerCapture(e.pointerId);drag={k:e.target.dataset.k||'move',x:e.clientX,y:e.clientY,c:[...c]}});
+ rect.addEventListener('pointermove',e=>{if(!drag)return;const W=img.clientWidth,H=img.clientHeight,dx=(e.clientX-drag.x)/W,dy=(e.clientY-drag.y)/H,o=drag.c;
+  if(drag.k=='move'){c=[Math.min(Math.max(0,o[0]+dx),1-o[2]),Math.min(Math.max(0,o[1]+dy),1-o[3]),o[2],o[3]]}
+  else{const k=drag.k;const ax=k[1]=='e'?o[0]:o[0]+o[2],ay=k[0]=='s'?o[1]:o[1]+o[3];
+   const maxW=k[1]=='e'?1-ax:ax,maxH=k[0]=='s'?1-ay:ay;
+   let nw=Math.min(maxW,Math.max(0.03,o[2]+(k[1]=='e'?dx:-dx))),nh;
+   if(R){nh=nw*ar/R;if(nh>maxH){nh=maxH;nw=nh*R/ar}}else{nh=Math.min(maxH,Math.max(0.03,o[3]+(k[0]=='s'?dy:-dy)))}
+   c=[k[1]=='e'?ax:ax-nw,k[0]=='s'?ay:ay-nh,nw,nh]}
+  draw()});
+ rect.addEventListener('pointerup',()=>drag=null);
+ $('#cAuto',m).onclick=auto;$('#cMax',m).onclick=()=>{c=fit(R);draw()};
+ const k=sid=='T'?'T':'S';
+ $('#cDel',m).onclick=()=>{if(S.crop[i.f]){delete S.crop[i.f][k];if(!Object.keys(S.crop[i.f]).length)delete S.crop[i.f]}save();m.remove();render()};
+ $('#cNo',m).onclick=()=>m.remove();
+ $('#cOk',m).onclick=()=>{S.crop[i.f]=S.crop[i.f]||{};S.crop[i.f][k]=c.map(v=>Math.round(v*1e5)/1e5);S.fill=S.fill||{};if(fill=='blur')delete S.fill[i.f];else S.fill[i.f]=fill;save();m.remove();const y=scrollY;render();scrollTo(0,y)};
+}
+
+/* ---------- export ---------- */
+function exportDlg(){
+ const miss=slotIds().filter(id=>!chosen(id));const autoN=slotIds().filter(id=>chosen(id)&&cropOf(P.byF[S.sel[id]]||{},id).src=='auto').length;
+ const m=modal(`<h2 style="margin-top:0">Export do tisku</h2><div style="font-size:13px;max-width:560px">
+ Vytvoří složku <b>${esc(P.export_dir)}</b> s fotkami <b>${T().title?'000.jpg (titulka), ':''}001–${String(P.slots.length).padStart(3,'0')}.jpg</b> oříznutými na rozměr šablony, soubor <b>popisky.txt</b> (popisky v pořadí) a <b>prehled.csv</b>. Originály zůstanou beze změny.
+ ${miss.length?`<p style="color:#c62828">Nevybráno ${miss.length}: ${miss.slice(0,12).map(slotName).map(esc).join(', ')}${miss.length>12?'…':''}</p>`:'<p style="color:#2e7d32">Vše vybráno ✓</p>'}
+ ${autoN?`<p>${autoN} vybraných fotek nemá ruční ořez – oříznou se automatickým návrhem.</p>`:''}
+ <div id="eSt" class="m"></div><div class="btns"><button class="pri" id="eGo">Spustit export</button><button id="eNo">Zavřít</button></div></div>`);
+ $('#eNo',m).onclick=()=>m.remove();
+ $('#eGo',m).onclick=async()=>{$('#eGo',m).disabled=true;try{await post(`api/p/${P.id}/export`)}catch(e){}
+  const tick=async()=>{const r=await api(`api/p/${P.id}/export`);$('#eSt',m).textContent=`${r.status} ${r.done||0}/${r.total||'?'}`;if(r.status=='běží')setTimeout(tick,700);
+   else{$('#eSt',m).innerHTML=`<b>${esc(r.status)}</b> – ${esc(r.dir||'')}${r.missing&&r.missing.length?'<br>Chybí: '+r.missing.map(esc).join(', '):''}`;$('#eGo',m).disabled=false}};tick()};
+}
+route();
+</script></body></html>

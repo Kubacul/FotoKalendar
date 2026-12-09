@@ -1,0 +1,1226 @@
+[
+ {
+  "id": "cdsm-skn-01",
+  "name": "CDSM Stolní foto-kalendář SKN-01 – čtrnáctidenní stolní 305×152 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 129,
+   "h_mm": 132,
+   "w_px": 1205,
+   "h_px": 1233
+  },
+  "title": {
+   "w_mm": 280,
+   "h_mm": 119,
+   "w_px": 3307,
+   "h_px": 1406
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-02",
+  "name": "CDSM Stolní kalendář SKN-02 – týdenní stolní 210×148 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 116,
+   "h_mm": 130,
+   "w_px": 1083,
+   "h_px": 1214
+  },
+  "title": {
+   "w_mm": 200,
+   "h_mm": 138,
+   "w_px": 2362,
+   "h_px": 1630
+  },
+  "caption_max": 83,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-03",
+  "name": "CDSM Stolní kalendář SKN-03 – týdenní stolní 305×152 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 104,
+   "h_mm": 100,
+   "w_px": 971,
+   "h_px": 934
+  },
+  "title": {
+   "w_mm": 295,
+   "h_mm": 142,
+   "w_px": 3484,
+   "h_px": 1677
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-04",
+  "name": "CDSM Stolní kalendář SKN-04 – týdenní stolní 455×160 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 131,
+   "h_mm": 133,
+   "w_px": 1547,
+   "h_px": 1571
+  },
+  "title": {
+   "w_mm": 445,
+   "h_mm": 143,
+   "w_px": 5256,
+   "h_px": 1689
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-05",
+  "name": "CDSM Stolní kalendář SKN-05 – týdenní stolní 90×100 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 84,
+   "h_mm": 89,
+   "w_px": 784,
+   "h_px": 831
+  },
+  "title": {
+   "w_mm": 93,
+   "h_mm": 99,
+   "w_px": 1098,
+   "h_px": 1169
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-06",
+  "name": "CDSM Stolní kalendář SKN-06 – týdenní stolní 99×210 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 89,
+   "h_mm": 97,
+   "w_px": 831,
+   "h_px": 906
+  },
+  "title": {
+   "w_mm": 88,
+   "h_mm": 192,
+   "w_px": 1039,
+   "h_px": 2246
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-07",
+  "name": "CDSM Stolní kalendář SKN-07 – týdenní stolní 99×210 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 89,
+   "h_mm": 97,
+   "w_px": 831,
+   "h_px": 906
+  },
+  "title": {
+   "w_mm": 88,
+   "h_mm": 192,
+   "w_px": 1039,
+   "h_px": 2246
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-08",
+  "name": "CDSM Stolní kalendář SKN-08 – měsíční stolní 90×100 (12+1)",
+  "type": "monthly",
+  "count": 12,
+  "slot": {
+   "w_mm": 85,
+   "h_mm": 90,
+   "w_px": 794,
+   "h_px": 840
+  },
+  "title": {
+   "w_mm": 91,
+   "h_mm": 93,
+   "w_px": 1075,
+   "h_px": 1098
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-09",
+  "name": "CDSM Stolní kalendář SKN-09 – týdenní stolní 420×105 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 113,
+   "h_mm": 85,
+   "w_px": 1055,
+   "h_px": 794
+  },
+  "title": {
+   "w_mm": 100,
+   "h_mm": 88,
+   "w_px": 1181,
+   "h_px": 1039
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-10",
+  "name": "CDSM Stolní kalendář SKN-10 – volné strany stolní 99×105 (1)",
+  "type": "free",
+  "count": 1,
+  "slot": {
+   "w_mm": 99,
+   "h_mm": 132,
+   "w_px": 925,
+   "h_px": 1233
+  },
+  "title": null,
+  "caption_max": null,
+  "note": "1 fotka",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-12",
+  "name": "CDSM Stolní kalendář SKN-12 – měsíční stolní A6 (12+1)",
+  "type": "monthly",
+  "count": 12,
+  "slot": {
+   "w_mm": 96,
+   "h_mm": 95,
+   "w_px": 1134,
+   "h_px": 1122
+  },
+  "title": {
+   "w_mm": 98,
+   "h_mm": 143,
+   "w_px": 1098,
+   "h_px": 1689
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-15",
+  "name": "CDSM Stolní foto-kalendář SKN-15 – týdenní stolní A6 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 74,
+   "h_mm": 93,
+   "w_px": 886,
+   "h_px": 1098
+  },
+  "title": {
+   "w_mm": 137,
+   "h_mm": 85,
+   "w_px": 1618,
+   "h_px": 1004
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-16",
+  "name": "CDSM Stolní fotokalendář SKN-16 – týdenní stolní 305×152 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 116,
+   "h_mm": 130,
+   "w_px": 913,
+   "h_px": 1024
+  },
+  "title": {
+   "w_mm": 295,
+   "h_mm": 135,
+   "w_px": 3384,
+   "h_px": 1594
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-17",
+  "name": "CDSM Stolní foto-kalendář SKN-17 – měsíční stolní 297×105 (12+1)",
+  "type": "monthly",
+  "count": 12,
+  "slot": {
+   "w_mm": 125,
+   "h_mm": 87,
+   "w_px": 1476,
+   "h_px": 1028
+  },
+  "title": {
+   "w_mm": 284,
+   "h_mm": 88,
+   "w_px": 3354,
+   "h_px": 1039
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-18",
+  "name": "CDSM Stolní fotokalendář s pohlednicemi SKN-18 – měsíční stolní 305×152 (12+1)",
+  "type": "monthly",
+  "count": 12,
+  "slot": {
+   "w_mm": 311,
+   "h_mm": 110,
+   "w_px": 3673,
+   "h_px": 1299
+  },
+  "title": {
+   "w_mm": 311,
+   "h_mm": 110,
+   "w_px": 3673,
+   "h_px": 1299
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-19",
+  "name": "CDSM Stolní fotokalendář SKN-19 – měsíční stolní 220×96 (12+1)",
+  "type": "monthly",
+  "count": 12,
+  "slot": {
+   "w_mm": 110,
+   "h_mm": 116,
+   "w_px": 1299,
+   "h_px": 1370
+  },
+  "title": {
+   "w_mm": 193,
+   "h_mm": 116,
+   "w_px": 2268,
+   "h_px": 1370
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-20",
+  "name": "CDSM Stolní kalendář SKN-20 – týdenní stolní 220×96 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 141,
+   "h_mm": 93,
+   "w_px": 1665,
+   "h_px": 1098
+  },
+  "title": {
+   "w_mm": 214,
+   "h_mm": 116,
+   "w_px": 2528,
+   "h_px": 1370
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-21",
+  "name": "CDSM Stolní kalendář SKN-21 – čtrnáctidenní stolní 305×152 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 190,
+   "h_mm": 133,
+   "w_px": 2244,
+   "h_px": 1571
+  },
+  "title": {
+   "w_mm": 295,
+   "h_mm": 135,
+   "w_px": 3484,
+   "h_px": 1571
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-22",
+  "name": "CDSM Stolní čtrnáctidenní fotokalendář SKN-22 – čtrnáctidenní stolní 210×148 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 100,
+   "h_mm": 127,
+   "w_px": 1181,
+   "h_px": 1500
+  },
+  "title": {
+   "w_mm": 200,
+   "h_mm": 131,
+   "w_px": 2362,
+   "h_px": 1429
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-23",
+  "name": "CDSM Stolní kalendář Activity SKN-23 – týdenní stolní 305×152 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 88,
+   "h_mm": 118,
+   "w_px": 1039,
+   "h_px": 1394
+  },
+  "title": {
+   "w_mm": 295,
+   "h_mm": 135,
+   "w_px": 3484,
+   "h_px": 1594
+  },
+  "caption_max": null,
+  "note": "57+1 fotek – navíc malé fotky 30×40 mm (354×472 px), ty aplikace neřeší",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-24",
+  "name": "CDSM Stolní kalendář Activity SKN-24 – týdenní stolní 305×152 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 76,
+   "h_mm": 116,
+   "w_px": 898,
+   "h_px": 1370
+  },
+  "title": {
+   "w_mm": 295,
+   "h_mm": 135,
+   "w_px": 3484,
+   "h_px": 1595
+  },
+  "caption_max": null,
+  "note": "58+1 fotek – navíc malé fotky 30×40 mm (354×472 px), ty aplikace neřeší",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-25",
+  "name": "CDSM Stolní kalendář Activity SKN-25 – týdenní stolní 305×152 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 131,
+   "h_mm": 118,
+   "w_px": 1547,
+   "h_px": 1394
+  },
+  "title": {
+   "w_mm": 295,
+   "h_mm": 135,
+   "w_px": 3484,
+   "h_px": 1594
+  },
+  "caption_max": null,
+  "note": "56+1 fotek – navíc malé fotky 30×40 mm (354×472 px), ty aplikace neřeší",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-26",
+  "name": "CDSM Stolní katolický foto-kalendář SKN-26 – týdenní stolní 210×148 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 116,
+   "h_mm": 130,
+   "w_px": 1083,
+   "h_px": 1214
+  },
+  "title": {
+   "w_mm": 200,
+   "h_mm": 131,
+   "w_px": 2362,
+   "h_px": 1547
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-27",
+  "name": "CDSM Stolní fotokalendář Activity SKN-27 – týdenní stolní 305×152 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 172,
+   "h_mm": 118,
+   "w_px": 2031,
+   "h_px": 1394
+  },
+  "title": {
+   "w_mm": 295,
+   "h_mm": 135,
+   "w_px": 3484,
+   "h_px": 1594
+  },
+  "caption_max": null,
+  "note": "55+1 fotek – navíc malé fotky 30×40 mm (354×472 px), ty aplikace neřeší",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-28",
+  "name": "CDSM Týdenní stolní řádkový fotokalendář SKN-28 – týdenní stolní 305×152 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 210,
+   "h_mm": 129,
+   "w_px": 2480,
+   "h_px": 1524
+  },
+  "title": {
+   "w_mm": 295,
+   "h_mm": 135,
+   "w_px": 3484,
+   "h_px": 1595
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-29",
+  "name": "CDSM Stolní čtrnáctidenní fotokalendář SKN-29 – čtrnáctidenní stolní 148×210 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 117,
+   "h_mm": 98,
+   "w_px": 1382,
+   "h_px": 1157
+  },
+  "title": {
+   "w_mm": 132,
+   "h_mm": 190,
+   "w_px": 1559,
+   "h_px": 2244
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-30",
+  "name": "CDSM Stolní fotokalendář SKN-30 – týdenní stolní 210×148 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 140,
+   "h_mm": 80,
+   "w_px": 1654,
+   "h_px": 945
+  },
+  "title": {
+   "w_mm": 200,
+   "h_mm": 131,
+   "w_px": 2362,
+   "h_px": 1547
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-31",
+  "name": "CDSM Stolní fotokalendář SKN-31 – týdenní stolní 210×148 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 110,
+   "h_mm": 113,
+   "w_px": 1299,
+   "h_px": 1335
+  },
+  "title": {
+   "w_mm": 200,
+   "h_mm": 131,
+   "w_px": 2362,
+   "h_px": 1547
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-32",
+  "name": "CDSM Stolní fotokalendář SKN-32 – týdenní stolní 210×148 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 135,
+   "h_mm": 114,
+   "w_px": 1594,
+   "h_px": 1346
+  },
+  "title": {
+   "w_mm": 200,
+   "h_mm": 129,
+   "w_px": 2362,
+   "h_px": 1524
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-33",
+  "name": "CDSM Stolní fotokalendář SKN-33 – týdenní stolní 210×148 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 200,
+   "h_mm": 107,
+   "w_px": 2362,
+   "h_px": 1264
+  },
+  "title": {
+   "w_mm": 200,
+   "h_mm": 131,
+   "w_px": 2362,
+   "h_px": 1547
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-34",
+  "name": "CDSM Stolní fotokalendář SKN-34 – týdenní stolní 210×148 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 216,
+   "h_mm": 122,
+   "w_px": 2551,
+   "h_px": 1441
+  },
+  "title": {
+   "w_mm": 210,
+   "h_mm": 138,
+   "w_px": 2362,
+   "h_px": 1630
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-35",
+  "name": "CDSM Stolní fotokalendář SKN-35 – měsíční stolní 305×152 (12+1)",
+  "type": "monthly",
+  "count": 12,
+  "slot": {
+   "w_mm": 295,
+   "h_mm": 124,
+   "w_px": 3484,
+   "h_px": 1476
+  },
+  "title": {
+   "w_mm": 295,
+   "h_mm": 135,
+   "w_px": 3484,
+   "h_px": 1594
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-36",
+  "name": "CDSM Stolní fotokalendář SKN-36 – týdenní stolní 297×210 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 123,
+   "h_mm": 127,
+   "w_px": 1453,
+   "h_px": 1500
+  },
+  "title": {
+   "w_mm": 303,
+   "h_mm": 216,
+   "w_px": 3579,
+   "h_px": 2551
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-37",
+  "name": "CDSM Stolní fotokalendář SKN-37 – čtrnáctidenní stolní 297×210 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 123,
+   "h_mm": 127,
+   "w_px": 1453,
+   "h_px": 1500
+  },
+  "title": {
+   "w_mm": 303,
+   "h_mm": 216,
+   "w_px": 3579,
+   "h_px": 2551
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-38",
+  "name": "CDSM Stolní fotokalendář SKN-38 – čtrnáctidenní stolní 210×148 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 146,
+   "h_mm": 154,
+   "w_px": 1724,
+   "h_px": 1819
+  },
+  "title": {
+   "w_mm": 216,
+   "h_mm": 154,
+   "w_px": 2551,
+   "h_px": 1819
+  },
+  "caption_max": null,
+  "note": "na webu v týdenních, ale má 27+1 fotek",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-skn-39",
+  "name": "CDSM Stolní fotokalendář SKN-39 – čtrnáctidenní stolní 305×152 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 233,
+   "h_mm": 135,
+   "w_px": 2752,
+   "h_px": 1594
+  },
+  "title": {
+   "w_mm": 295,
+   "h_mm": 135,
+   "w_px": 3484,
+   "h_px": 1594
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-stolni-detsky-motivy",
+  "name": "CDSM Stolní dětský fotokalendář s motivy – čtrnáctidenní stolní 305×152 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 129,
+   "h_mm": 132,
+   "w_px": 1205,
+   "h_px": 1233
+  },
+  "title": {
+   "w_mm": 280,
+   "h_mm": 119,
+   "w_px": 3307,
+   "h_px": 1406
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-stolni-mladata",
+  "name": "CDSM Stolní foto-kalendář s motivy mláďat – čtrnáctidenní stolní 305×152 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 175,
+   "h_mm": 130,
+   "w_px": 2067,
+   "h_px": 1535
+  },
+  "title": {
+   "w_mm": 280,
+   "h_mm": 119,
+   "w_px": 3307,
+   "h_px": 1406
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-stolni-pohadky",
+  "name": "CDSM Stolní foto-kalendář s pohádkovými motivy – čtrnáctidenní stolní 305×152 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 175,
+   "h_mm": 130,
+   "w_px": 2067,
+   "h_px": 1535
+  },
+  "title": {
+   "w_mm": 280,
+   "h_mm": 119,
+   "w_px": 3307,
+   "h_px": 1406
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-stojankovy-maxi",
+  "name": "CDSM Stojánkový roční fotokalendář maxi – volné strany stolní A3 (2)",
+  "type": "free",
+  "count": 2,
+  "slot": {
+   "w_mm": 307,
+   "h_mm": 135,
+   "w_px": 3626,
+   "h_px": 1594
+  },
+  "title": null,
+  "caption_max": null,
+  "note": "roční, 2 fotky",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-stojankovy-midi",
+  "name": "CDSM Stojánkový roční fotokalendář midi – volné strany stolní 148×135 (2)",
+  "type": "free",
+  "count": 2,
+  "slot": {
+   "w_mm": 159,
+   "h_mm": 135,
+   "w_px": 1878,
+   "h_px": 1594
+  },
+  "title": null,
+  "caption_max": null,
+  "note": "roční, 2 fotky",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-stojankovy-mini",
+  "name": "CDSM Stojánkový roční fotokalendář mini – volné strany stolní 93×135 (2)",
+  "type": "free",
+  "count": 2,
+  "slot": {
+   "w_mm": 110,
+   "h_mm": 135,
+   "w_px": 1299,
+   "h_px": 1594
+  },
+  "title": null,
+  "caption_max": null,
+  "note": "roční, 2 fotky",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-stojankovy-mikro",
+  "name": "CDSM Stojánkový roční fotokalendář mikro – volné strany stolní 60×135 (2)",
+  "type": "free",
+  "count": 2,
+  "slot": {
+   "w_mm": 70,
+   "h_mm": 135,
+   "w_px": 827,
+   "h_px": 1594
+  },
+  "title": null,
+  "caption_max": null,
+  "note": "roční, 2 fotky",
+  "source": "cdsm",
+  "group": "CDSM stolní"
+ },
+ {
+  "id": "cdsm-nkn-01-a4",
+  "name": "CDSM Nástěnný kalendář NKN-01 (A4) – měsíční nástěnný A4 (12+1)",
+  "type": "monthly",
+  "count": 12,
+  "slot": {
+   "w_mm": 204,
+   "h_mm": 291,
+   "w_px": 2409,
+   "h_px": 3437
+  },
+  "title": {
+   "w_mm": 193,
+   "h_mm": 287,
+   "w_px": 1824,
+   "h_px": 2712
+  },
+  "caption_max": null,
+  "note": "ostatní formáty A1–A5 mají jiné rozměry",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ },
+ {
+  "id": "cdsm-nkn-80-a5",
+  "name": "CDSM Nástěnný fotokalendář NKN-80 (A5) – měsíční nástěnný A5 (12+1)",
+  "type": "monthly",
+  "count": 12,
+  "slot": {
+   "w_mm": 217,
+   "h_mm": 137,
+   "w_px": 2552,
+   "h_px": 1609
+  },
+  "title": {
+   "w_mm": 217,
+   "h_mm": 137,
+   "w_px": 2552,
+   "h_px": 1609
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ },
+ {
+  "id": "cdsm-nkn-80-a4",
+  "name": "CDSM Nástěnný fotokalendář NKN-80 (A4) – měsíční nástěnný A4 (12+1)",
+  "type": "monthly",
+  "count": 12,
+  "slot": {
+   "w_mm": 303,
+   "h_mm": 191,
+   "w_px": 3579,
+   "h_px": 2256
+  },
+  "title": {
+   "w_mm": 303,
+   "h_mm": 191,
+   "w_px": 3579,
+   "h_px": 2256
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ },
+ {
+  "id": "cdsm-nkn-80-a3",
+  "name": "CDSM Nástěnný fotokalendář NKN-80 (A3) – měsíční nástěnný A3 (12+1)",
+  "type": "monthly",
+  "count": 12,
+  "slot": {
+   "w_mm": 426,
+   "h_mm": 267,
+   "w_px": 5031,
+   "h_px": 3154
+  },
+  "title": {
+   "w_mm": 426,
+   "h_mm": 267,
+   "w_px": 5031,
+   "h_px": 3154
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ },
+ {
+  "id": "cdsm-nkn-73",
+  "name": "CDSM Nástěnný kalendář NKN-73 (A4) – týdenní nástěnný A4 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 186,
+   "h_mm": 257,
+   "w_px": 2197,
+   "h_px": 3035
+  },
+  "title": {
+   "w_mm": 186,
+   "h_mm": 253,
+   "w_px": 2197,
+   "h_px": 2988
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ },
+ {
+  "id": "cdsm-nkn-74",
+  "name": "CDSM Nástěnný kalendář NKN-74 (A3) – týdenní nástěnný A3 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 396,
+   "h_mm": 230,
+   "w_px": 4677,
+   "h_px": 2717
+  },
+  "title": {
+   "w_mm": 396,
+   "h_mm": 253,
+   "w_px": 4677,
+   "h_px": 2988
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ },
+ {
+  "id": "cdsm-nkn-101-a4",
+  "name": "CDSM Nástěnný fotokalendář NKN-101 (A4) – týdenní nástěnný A4 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 273,
+   "h_mm": 170,
+   "w_px": 3224,
+   "h_px": 2008
+  },
+  "title": {
+   "w_mm": 273,
+   "h_mm": 166,
+   "w_px": 3224,
+   "h_px": 1961
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ },
+ {
+  "id": "cdsm-nkn-101-a3",
+  "name": "CDSM Nástěnný fotokalendář NKN-101 (A3) – týdenní nástěnný A3 (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 382,
+   "h_mm": 238,
+   "w_px": 4514,
+   "h_px": 2811
+  },
+  "title": {
+   "w_mm": 382,
+   "h_mm": 232,
+   "w_px": 4514,
+   "h_px": 2745
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ },
+ {
+  "id": "cdsm-rodinny-tydenni",
+  "name": "CDSM Rodinný týdenní plánovací kalendář (A3) – týdenní nástěnný A3 (53)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 223,
+   "h_mm": 303,
+   "w_px": 2634,
+   "h_px": 3579
+  },
+  "title": null,
+  "caption_max": null,
+  "note": "bez titulky; navíc malé fotky 53×53 mm (626×626 px), ty aplikace neřeší",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ },
+ {
+  "id": "cdsm-trhaci-tydenni",
+  "name": "CDSM Trhací týdenní fotokalendář – týdenní nástěnný (53+1)",
+  "type": "weekly",
+  "count": 53,
+  "slot": {
+   "w_mm": 87,
+   "h_mm": 103,
+   "w_px": 1028,
+   "h_px": 1217
+  },
+  "title": {
+   "w_mm": 87,
+   "h_mm": 143,
+   "w_px": 1028,
+   "h_px": 1689
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ },
+ {
+  "id": "cdsm-nkn-100",
+  "name": "CDSM Nástěnný fotokalendář NKN-100 (A4) – čtrnáctidenní nástěnný A4 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 303,
+   "h_mm": 198,
+   "w_px": 3579,
+   "h_px": 2339
+  },
+  "title": {
+   "w_mm": 303,
+   "h_mm": 198,
+   "w_px": 3579,
+   "h_px": 2339
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ },
+ {
+  "id": "cdsm-nkn-71",
+  "name": "CDSM Nástěnný kalendář NKN-71 (A4) – čtrnáctidenní nástěnný A4 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 216,
+   "h_mm": 288,
+   "w_px": 2551,
+   "h_px": 3402
+  },
+  "title": {
+   "w_mm": 216,
+   "h_mm": 288,
+   "w_px": 2551,
+   "h_px": 3402
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ },
+ {
+  "id": "cdsm-nkn-72",
+  "name": "CDSM Nástěnný kalendář NKN-72 (A3) – čtrnáctidenní nástěnný A3 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 426,
+   "h_mm": 252,
+   "w_px": 5031,
+   "h_px": 2976
+  },
+  "title": {
+   "w_mm": 426,
+   "h_mm": 280,
+   "w_px": 5031,
+   "h_px": 3307
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ },
+ {
+  "id": "cdsm-nkn-134",
+  "name": "CDSM Nástěnný kalendář NKN-134 (A3) – čtrnáctidenní nástěnný A3 (27+1)",
+  "type": "biweekly",
+  "count": 27,
+  "slot": {
+   "w_mm": 303,
+   "h_mm": 363,
+   "w_px": 3579,
+   "h_px": 4287
+  },
+  "title": {
+   "w_mm": 303,
+   "h_mm": 403,
+   "w_px": 3579,
+   "h_px": 4760
+  },
+  "caption_max": null,
+  "note": "",
+  "source": "cdsm",
+  "group": "CDSM nástěnný"
+ }
+]

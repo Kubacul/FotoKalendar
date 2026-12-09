@@ -1,0 +1,8 @@
+# data uživatele – nikdy nenahrávat
+projekty/
+sablony.json
+*.tmp
+__pycache__/
+build/
+dist/
+*.spec
