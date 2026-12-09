@@ -1,5 +1,9 @@
 # Změny
 
+## 1.6.1 – 2026-12-09
+- Oprava: po automatické aktualizaci se program .exe sám znovu nespustil (nový proces dědil dočasnou složku starého). Při přechodu z 1.6.0 je ještě potřeba spustit program jednou ručně, další aktualizace už restartují samy.
+- Deník `fotokalendar.log` vedle programu (průběh aktualizací, chyby při spuštění).
+
 ## 1.6.0 – 2026-12-09
 - **Sbalitelné sekce:** každý týden/měsíc, titulní strana i Nezařazené (a jejich měsíční skupiny) jdou kliknutím na nadpis sbalit a rozbalit; tlačítka *Sbalit vše / Rozbalit vše*. Program si stav pamatuje.
 - **Řazení přímo na hlavní obrazovce:** přepínač *Řadit: do stránek / po měsících / netřídit* nad seznamem (už ne jen v Nastavení).

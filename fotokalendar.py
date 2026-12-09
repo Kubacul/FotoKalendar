@@ -12,7 +12,7 @@ except ImportError:
     print("Chybí knihovna Pillow. Nainstaluj: py -m pip install pillow"); input("Enter pro konec"); sys.exit(1)
 Image.MAX_IMAGE_PIXELS = 400_000_000
 
-__version__ = "1.6.0"
+__version__ = "1.6.1"
 FROZEN = getattr(sys, "frozen", False)
 # RES = přibalené soubory (app.html, katalog šablon); APP = složka pro data uživatele (projekty, vlastní šablony)
 RES = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -672,9 +672,19 @@ def check_update(force=False):
     _UPD.update(t=time.time(), data=out)
     return out
 
+LOG_FILE = os.path.join(APP, "fotokalendar.log")
+
+def log(msg):
+    """Krátký deník (aktualizace, chyby při spuštění) – pro hledání potíží."""
+    try:
+        with open(LOG_FILE, "a", encoding="utf-8") as f:
+            f.write(f"{dt.datetime.now():%Y-%m-%d %H:%M:%S} [{__version__}] {msg}\n")
+    except Exception:
+        pass
+
 UPDATE = {"status": "nic", "pct": 0, "msg": ""}
 SERVER = {"srv": None}
-KEEP = ("projekty", "sablony.json", "nastaveni.json")  # data uživatele – aktualizace se jich nedotkne
+KEEP = ("projekty", "sablony.json", "nastaveni.json", "fotokalendar.log")  # data uživatele – aktualizace se jich nedotkne
 
 def _download(url, dest):
     import urllib.request
@@ -727,10 +737,11 @@ def run_update():
                     continue
                 shutil.copy2(src, dst)
         shutil.rmtree(tmp, ignore_errors=True)
+        log(f"Aktualizace na {info['latest']} nainstalována")
         UPDATE.update(status="restart", pct=100, msg="Restartuji aplikaci…")
         threading.Timer(0.8, restart_app).start()
     except Exception as e:
-        traceback.print_exc()
+        traceback.print_exc(); log("Aktualizace selhala: " + traceback.format_exc())
         UPDATE.update(status="chyba", msg=f"Aktualizace se nepovedla: {e}")
 
 def restart_app():
@@ -742,8 +753,16 @@ def restart_app():
             SERVER["srv"].server_close()
     except Exception:
         pass
-    flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0) if os.name == "nt" else 0
-    subprocess.Popen(cmd, cwd=APP, creationflags=flags)
+    # Nový proces nesmí zdědit proměnné PyInstalleru – jinak by sáhl do dočasné složky
+    # starého procesu (ta se při jeho ukončení maže) a hned spadl.
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("_PYI", "_MEIPASS"))}
+    env["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+    log(f"Restart: {cmd}")
+    if os.name == "nt":
+        flags = subprocess.CREATE_NEW_CONSOLE | subprocess.CREATE_NEW_PROCESS_GROUP
+        subprocess.Popen(cmd, cwd=APP, env=env, creationflags=flags, close_fds=True)
+    else:
+        subprocess.Popen(cmd, cwd=APP, env=env, close_fds=True, start_new_session=True)
     os._exit(0)
 
 def open_folder(path):
@@ -794,7 +813,8 @@ def lan_ip():
     finally:
         s.close()
 
-if __name__ == "__main__":
+def main():
+    global PORT, SRV_PORT
     if "--po-aktualizaci" in sys.argv:
         time.sleep(1.5)  # počkat, až původní proces uvolní port
     if FROZEN:
@@ -827,3 +847,13 @@ if __name__ == "__main__":
         threading.Timer(1.0, lambda: webbrowser.open(f"http://localhost:{PORT}")).start()
     SERVER["srv"] = srv
     srv.serve_forever()
+
+if __name__ == "__main__":
+    try:
+        main()
+    except SystemExit:
+        raise
+    except Exception:
+        log("Chyba při spuštění: " + traceback.format_exc())
+        traceback.print_exc()
+        input("FotoKalendář se nepodařilo spustit (podrobnosti ve fotokalendar.log). Enter pro konec.")

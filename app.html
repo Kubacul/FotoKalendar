@@ -483,7 +483,8 @@ async function installUpdate(u){
     if(r.status=='restart')restarting=true}catch(e){restarting=true}}
   else{$('#uMsg',m).textContent='Restartuji aplikaci…';$('#uBar',m).style.width='100%';
    try{const v=await api('api/version');if(v.version==u.latest){$('#uMsg',m).textContent='✅ Hotovo – načítám novou verzi…';setTimeout(()=>location.reload(),800);return}}catch(e){}
-   if(Date.now()-t0>120000){$('#uMsg',m).innerHTML='Aplikace se zatím nespustila. Spusťte FotoKalendář znovu ručně a stránku obnovte.';return}}
+   if(Date.now()-t0>45000){$('#uMsg',m).innerHTML='<b>Nová verze je nainstalovaná</b>, ale aplikace se sama nespustila.<br>Spusťte prosím <b>FotoKalendar.exe</b> znovu ručně – tato stránka se pak sama načte.';$('#uNote',m).textContent='Projekty a výběry zůstaly zachované.';}
+   if(Date.now()-t0>600000)return}
   setTimeout(tick,800)};tick()}
 async function manualUpdate(){const u=await checkUpdate(true);
  if(!u||u.error)alert('Nepodařilo se spojit s GitHubem. Zkontroluj připojení k internetu.');else if(!u.newer)alert(`Máte nejnovější verzi (${u.current}).`)}
