@@ -39,7 +39,8 @@ Aplikace běží na vašem počítači a otevírá se v prohlížeči. Na mobilu
 ## Stažení a spuštění
 
 ### Varianta A – hotový program pro Windows (doporučeno)
-1. Na stránce [Releases](https://github.com/Kubacul/FotoKalendar/releases) stáhněte `FotoKalendar-…-windows.zip`.
+1. Stáhněte **[FotoKalendar-windows.zip](https://github.com/Kubacul/FotoKalendar/releases/latest/download/FotoKalendar-windows.zip)** (vždy nejnovější verze).
+   Na stránce [Releases](https://github.com/Kubacul/FotoKalendar/releases) je to soubor v části **Assets**, ne *Source code (zip)*, to jsou jen zdrojové kódy.
 2. Rozbalte ho do libovolné složky, třeba `Dokumenty\FotoKalendar`.
 3. Spusťte `FotoKalendar.exe`. Otevře se prohlížeč s aplikací.
    - Když Windows ukáže „Systém Windows ochránil váš počítač“, klikněte na **Další informace → Přesto spustit**. Program není digitálně podepsaný.

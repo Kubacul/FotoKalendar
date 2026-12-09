@@ -35,7 +35,7 @@ jobs:
           log = open("CHANGELOG.md", encoding="utf-8").read()
           m = re.search(r"^## " + re.escape(ver) + r".*?$(.*?)(?=^## |\Z)", log, re.S | re.M)
           notes = (m.group(1).strip() if m else "") or "Viz CHANGELOG.md"
-          notes += "\n\n**Stažení:** `FotoKalendar-" + ver + "-windows.zip` níže – rozbalte a spusťte `FotoKalendar.exe`. Návod: [docs/NAVOD.md](https://github.com/Kubacul/FotoKalendar/blob/main/docs/NAVOD.md)"
+          notes += "\n\n### Stažení\nV části **Assets** níže stáhněte **`FotoKalendar-windows.zip`** (ne *Source code*), rozbalte a spusťte `FotoKalendar.exe`. Návod: [docs/NAVOD.md](https://github.com/Kubacul/FotoKalendar/blob/main/docs/NAVOD.md)"
           open("notes.md", "w", encoding="utf-8").write(notes)
           with open(os.environ["GITHUB_ENV"], "a") as f:
               f.write(f"RELNAME=FotoKalendář {ver}\n")
@@ -52,8 +52,8 @@ jobs:
           New-Item -ItemType Directory -Force balik | Out-Null
           Copy-Item dist\FotoKalendar.exe, LICENSE, README.md, CHANGELOG.md balik\
           Copy-Item -Recurse docs balik\docs
-          Compress-Archive -Path balik\* -DestinationPath "FotoKalendar-$ver-windows.zip"
-          "ZIP=FotoKalendar-$ver-windows.zip" | Out-File -Append $env:GITHUB_ENV
+          Compress-Archive -Path balik\* -DestinationPath "FotoKalendar-windows.zip"
+          "ZIP=FotoKalendar-windows.zip" | Out-File -Append $env:GITHUB_ENV
       - uses: actions/upload-artifact@v4
         with:
           name: FotoKalendar-windows
