@@ -54,6 +54,7 @@ section h2{font-size:15px;margin:0 0 8px;display:flex;gap:10px;align-items:basel
 .tog{cursor:pointer;user-select:none}.tog .arr{display:inline-block;width:14px;color:#888}.tog:hover .arr{color:#222}
 h3.tog.sub{font-size:13px;margin:10px 0 6px;padding:4px 6px;background:#f6f6f6;border-radius:6px}
 .seg button{margin-left:2px}
+button.mini{font-size:11px;padding:1px 6px}
 @media (max-width:700px){header{position:static}main{padding:8px}.card{width:calc(50% - 5px)}.ph{height:150px}}
 </style></head><body>
 <div id="upd" class="hidden"></div><div id="root"></div><div id="toast" class="hidden"></div>
@@ -162,6 +163,7 @@ function save(){const ops=[];
   else if(JSON.stringify(a[id])!==JSON.stringify(b[id]))ops.push({k,id,v:b[id]??null})}}
  LAST=clone(S);if(!ops.length)return;post(`api/p/${P.id}/ops`,ops).then(r=>{VER=r.version;setSync(true)}).catch(()=>setSync(false))}
 
+const fotek=n=>n+(n==1?' fotka':n>=2&&n<=4?' fotky':' fotek');
 const T=()=>P.template;
 const ratio=sid=>sid=='T'?T().title.w_px/T().title.h_px:T().slot.w_px/T().slot.h_px;
 const tgt=sid=>sid=='T'?T().title:T().slot;
@@ -178,10 +180,12 @@ function build(){
  <div class="legend"><span><b style="background:var(--ok)"></b>vybráno</span><span><b style="background:var(--warn)"></b>jsou kandidáti</span><span><b style="background:var(--bad)"></b>nic</span><span id="stats"></span></div>
  <div id="people"></div>
  <div class="tools"><span class="seg">Řadit: <button data-sort="slot">📅 do stránek</button><button data-sort="month">🗓 po měsících</button><button data-sort="none">📂 netřídit</button></span>
+ <button id="bSort">🪄 Roztřídit automaticky</button><button id="bPick">✨ Vybrat automaticky</button>
  <button id="cAll" title="Sbalit všechny sekce">⊟ Sbalit vše</button><button id="eAll" title="Rozbalit všechny sekce">⊞ Rozbalit vše</button></div>
  <div class="tools"><input id="q" placeholder="Hledat osobu / soubor…" style="width:180px"><button id="fOpen">Jen nevybrané</button><button id="fOut">Zobrazit vyřazené</button>
  <button id="bScan">↻ Načíst složku znovu</button><button id="bSet">⚙ Nastavení</button><button id="bExp" class="pri">⬇ Export do tisku</button><button onclick="connectDlg()">📱 Připojit další zařízení</button><button onclick="location.hash='#help'">❓ Nápověda</button><span id="sync"></span></div></header><main id="main"></main>`;
  document.querySelectorAll('[data-sort]').forEach(x=>{x.classList.toggle('on',x.dataset.sort==(P.sort||'slot'));x.onclick=()=>setSort(x.dataset.sort)});
+ $('#bSort').onclick=autoSortDlg;$('#bPick').onclick=()=>autoPickDlg();
  $('#cAll').onclick=()=>setAllCol(true);$('#eAll').onclick=()=>setAllCol(false);
  $('#q').oninput=e=>{F.q=e.target.value;render()};
  $('#fOpen').onclick=e=>{F.open=!F.open;e.target.classList.toggle('on',F.open);render()};
@@ -229,12 +233,57 @@ function render(){
   if(F.open&&chosen(id))continue;if(q&&!ps.length)continue;
   const s=document.createElement('section');s.id='s-'+id;const st=chosen(id)?['vybráno','var(--ok)']:(ps.length?['vybrat','var(--warn)']:['nic nemáme','var(--bad)']);
   const sl=P.slots.find(x=>x.id==id);const t=tgt(id);
-  s.appendChild(mkHead('h2',id,`${esc(id=='T'?'Titulní strana':sl.label)} <small>${sl&&sl.sub?esc(sl.sub)+' · ':''}fotka ${t.w_mm}×${t.h_mm} mm, min. ${t.w_px}×${t.h_px} px</small><span class="st" style="background:${st[1]}">${st[0]}</span><small>${ps.length} fotek</small>${nOut&&!F.out?`<small>(${nOut} vyřazeno)</small>`:''}`));
+  s.appendChild(mkHead('h2',id,`${esc(id=='T'?'Titulní strana':sl.label)} <small>${sl&&sl.sub?esc(sl.sub)+' · ':''}fotka ${t.w_mm}×${t.h_mm} mm, min. ${t.w_px}×${t.h_px} px</small><span class="st" style="background:${st[1]}">${st[0]}</span><small>${fotek(ps.length)}</small>${!chosen(id)&&ps.length?`<button class="mini" data-pick="${id}" title="Vybrat nejlepší fotku automaticky">✨ vybrat</button>`:''}${nOut&&!F.out?`<small>(${nOut} vyřazeno)</small>`:''}`));
+  const pb=s.querySelector('[data-pick]');if(pb)pb.onclick=ev=>{ev.stopPropagation();autoPick([id],true)};
   if(!isCol(id)){const cs=document.createElement('div');cs.className='cards';ps.forEach(i=>cs.appendChild(card(i)));
    if(!ps.length)cs.innerHTML='<div class="m" style="font-size:12px">Zatím žádná fotka – přesuň sem nějakou přes „Přesunout do…“.</div>';
    s.appendChild(cs)}
   m.appendChild(s)}
 }
+/* ---------- automatické třídění a výběr ---------- */
+function undoToast(msg,snap){const t=$('#toast');t.classList.remove('hidden');t.innerHTML=`<b>${msg}</b><div class="btns" style="margin-top:8px"><button id="tUndo">↶ Vrátit zpět</button><button id="tClose">Zavřít</button></div>`;
+ $('#tUndo',t).onclick=()=>{S=snap;save();render();t.classList.add('hidden')};$('#tClose',t).onclick=()=>t.classList.add('hidden')}
+function autoSortDlg(){
+ const free=P.items.filter(i=>wk(i)=='U'&&!S.out[i.f]);
+ const m=modal(`<h2 style="margin-top:0">🪄 Roztřídit automaticky</h2><div style="font-size:14px;max-width:560px">
+  <p>Roztřídí <b>${free.length} nezařazených fotek</b> do stránek kalendáře. Fotky, které už jsou na nějaké stránce nebo vybrané, zůstanou, kde jsou.</p>
+  <div class="btns" style="flex-direction:column;align-items:stretch;gap:8px">
+   <button class="pri" id="aD">📅 Podle data pořízení<br><small style="font-weight:400">fotka jde do týdne/měsíce, kam patří podle data; fotky bez data zůstanou nezařazené</small></button>
+   <button id="aR">🎲 Náhodně<br><small style="font-weight:400">rozdělí fotky rovnoměrně – nejdřív do prázdných stránek</small></button>
+   <button id="aX">Zrušit</button></div></div>`);
+ $('#aX',m).onclick=()=>m.remove();
+ $('#aD',m).onclick=()=>{const snap=clone(S);let n=0;for(const i of free){if(i.dslot&&i.dslot!='U'){S.move[i.f]=i.dslot;n++}}m.remove();save();render();undoToast(`Zařazeno podle data: ${n} fotek${free.length-n?`, bez data zůstalo ${free.length-n}`:''}`,snap)};
+ $('#aR',m).onclick=()=>{const snap=clone(S);const ids=P.slots.map(s=>s.id);const cnt={};for(const id of ids)cnt[id]=CNT[id]||0;
+  const ph=[...free].sort(()=>Math.random()-.5);for(const i of ph){const min=Math.min(...ids.map(id=>cnt[id]));const opts=ids.filter(id=>cnt[id]==min);const id=opts[Math.floor(Math.random()*opts.length)];S.move[i.f]=id;cnt[id]++}
+  m.remove();save();render();undoToast(`Náhodně rozděleno: ${ph.length} fotek`,snap)};
+}
+function scorePhoto(i,sid,used){
+ const t=tgt(sid);const {c}=cropOf(i,sid);let sc=Math.random()*0.5;
+ const names=(S.who[i.f]||'').split(/[,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+ sc+=names.length?2:0;for(const n of names)sc+=2/(1+(used[n]||0));         // lidé – přednost těm, kdo jsou ve výběru méně
+ if(c){const pw=c[2]*i.w;if(pw<t.w_px)sc-=4}else{const R=ratio(sid);const pw=i.w/i.h>R?i.h*R:i.w;if(pw<t.w_px)sc-=4}
+ if(i.shape==(sid=='T'?'T':'S'))sc+=1;                                   // už oříznutá na správný poměr
+ if(i.dsrc=='exif'||i.dsrc=='ručně')sc+=0.5;
+ sc+=Math.min(1,(i.w*i.h)/12e6);                                          // větší rozlišení
+ return sc}
+function autoPick(ids,single){
+ const snap=clone(S);const used={};
+ for(const f of Object.values(S.sel))for(const n of (S.who[f]||'').split(/[,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean))used[n]=(used[n]||0)+1;
+ let n=0;const taken=new Set(Object.values(S.sel));
+ for(const id of ids){if(S.sel[id])continue;const ps=P.items.filter(i=>wk(i)==id&&!S.out[i.f]&&!taken.has(i.f));if(!ps.length)continue;
+  let best=null,bs=-1e9;for(const i of ps){const s=scorePhoto(i,id,used);if(s>bs){bs=s;best=i}}
+  S.sel[id]=best.f;taken.add(best.f);n++;for(const x of (S.who[best.f]||'').split(/[,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean))used[x]=(used[x]||0)+1}
+ save();const y=scrollY;render();scrollTo(0,y);
+ undoToast(single?(n?'Fotka vybrána automaticky':'Není z čeho vybírat'):`Automaticky vybráno: ${n} stran`,snap)}
+function autoPickDlg(){
+ const empty=slotIds().filter(id=>!chosen(id)&&CNT[id]);const none=slotIds().filter(id=>!CNT[id]).length;
+ const m=modal(`<h2 style="margin-top:0">✨ Vybrat automaticky</h2><div style="font-size:14px;max-width:560px">
+  <p>Doplní výběr na <b>${empty.length} stranách</b>, kde ještě nic vybráno není. Už vybrané fotky se nemění.${none?` ${none} stran nemá žádného kandidáta – nejdřív použijte <i>Roztřídit automaticky</i>.`:''}</p>
+  <p class="m">Přednost mají fotky s lidmi (a těmi, kdo jsou zatím ve výběru méně – pomáhá pole <i>Kdo je na fotce</i>), s dostatečným rozlišením, s datem z fotoaparátu a už oříznuté. Výběr jde vrátit zpět.</p>
+  <p class="m">Jednotlivou stránku vyberete tlačítkem <b>✨ vybrat</b> v jejím nadpisu.</p>
+  <div class="btns"><button class="pri" id="pGo" ${empty.length?'':'disabled'}>Vybrat na ${empty.length} stranách</button><button id="pX">Zrušit</button></div></div>`);
+ $('#pX',m).onclick=()=>m.remove();$('#pGo',m).onclick=()=>{m.remove();autoPick(empty,false)}}
+
 let COL=new Set();
 const colKey=()=>'fk-col-'+P.id;
 function loadCol(){try{COL=new Set(JSON.parse(localStorage.getItem(colKey())||'[]'))}catch(e){COL=new Set()}}

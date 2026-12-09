@@ -1,5 +1,10 @@
 # Změny
 
+## 1.7.0 – 2026-12-09
+- **🪄 Roztřídit automaticky:** nezařazené fotky rozdělí do stránek podle data pořízení, nebo náhodně (rovnoměrně, nejdřív do prázdných stránek).
+- **✨ Vybrat automaticky:** doplní vybranou fotku na všech stránkách bez výběru – nebo jen na jedné tlačítkem *✨ vybrat* v jejím nadpisu. Přednost mají fotky s lidmi (a s těmi, kdo jsou ve výběru zatím méně), s dostatečným rozlišením a datem z fotoaparátu.
+- Obě akce jdou hned vrátit tlačítkem *↶ Vrátit zpět*.
+
 ## 1.6.1 – 2026-12-09
 - Oprava: po automatické aktualizaci se program .exe sám znovu nespustil (nový proces dědil dočasnou složku starého). Při přechodu z 1.6.0 je ještě potřeba spustit program jednou ručně, další aktualizace už restartují samy.
 - Deník `fotokalendar.log` vedle programu (průběh aktualizací, chyby při spuštění).

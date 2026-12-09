@@ -12,7 +12,7 @@ except ImportError:
     print("Chybí knihovna Pillow. Nainstaluj: py -m pip install pillow"); input("Enter pro konec"); sys.exit(1)
 Image.MAX_IMAGE_PIXELS = 400_000_000
 
-__version__ = "1.6.1"
+__version__ = "1.7.0"
 FROZEN = getattr(sys, "frozen", False)
 # RES = přibalené soubory (app.html, katalog šablon); APP = složka pro data uživatele (projekty, vlastní šablony)
 RES = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -355,7 +355,8 @@ def project_payload(pid, p, media=None):
         else:
             nat = "T" if shape == "T" else natural_slot(d, slots, int(p["year"]), tpl)
         items.append({"f": rel, "w": m["w"], "h": m["h"], "date": d, "dsrc": "ručně" if rel in p["state"]["date"] else m["dsrc"],
-                      "nat": nat or "U", "shape": shape})
+                      "nat": nat or "U", "shape": shape,
+                      "dslot": None if nodate else natural_slot(d, slots, int(p["year"]), tpl)})
     return {"id": pid, "name": p["name"], "source": p["source"], "year": p["year"], "template": tpl,
             "recursive": p.get("recursive", False), "export_dir": export_dir(pid, p),
             "sort": p.get("sort", "slot"), "noexif_u": p.get("noexif_u", True),

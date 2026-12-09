@@ -97,6 +97,11 @@ U každé fotky jsou tyto ovládací prvky:
 
 Tlačítko **Jen nevybrané** skryje hotové stránky.
 
+**Automatika:**
+- **🪄 Roztřídit automaticky** – nezařazené fotky rozdělí do stránek *podle data pořízení* (fotky bez data zůstanou stranou) nebo *náhodně* (rovnoměrně, nejdřív do prázdných stránek). Hodí se hlavně v režimech *po měsících* a *netřídit*.
+- **✨ Vybrat automaticky** – na všech stránkách bez výběru vybere nejvhodnější fotku; u jedné stránky tlačítko **✨ vybrat** v nadpisu. Přednost mají fotky s lidmi (a s těmi, kdo jsou ve výběru zatím méně – vyplňte *Kdo je na fotce*), s dostatečným rozlišením, s datem z fotoaparátu a už oříznuté. Ručně vybrané fotky se nemění.
+- Po každé automatické akci se objeví tlačítko **↶ Vrátit zpět**.
+
 **Sbalování:** kliknutím na nadpis týdne, měsíce, titulní strany nebo Nezařazených sekci sbalíte (▸) a rozbalíte (▾). V Nezařazených jdou sbalit i jednotlivé měsíce. Tlačítka **⊟ Sbalit vše** a **⊞ Rozbalit vše** působí na celý projekt. Program si sbalené sekce pamatuje; kliknutí na políčko v mřížce nahoře sekci samo rozbalí.
 
 ## 6. Ořez
