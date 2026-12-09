@@ -42,7 +42,7 @@ section h2{font-size:15px;margin:0 0 8px;display:flex;gap:10px;align-items:basel
 /* ořez */
 #cropWrap{position:relative;display:inline-block;touch-action:none;user-select:none;max-width:90vw}
 #cropWrap img{display:block;max-width:min(90vw,880px);max-height:70vh}
-#cropRect{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px #0008;cursor:move}
+#cropRect{position:absolute;border:2px solid #fff;cursor:move}#cropShade{position:absolute;inset:0;overflow:hidden;pointer-events:none}#cropHole{position:absolute;box-shadow:0 0 0 9999px #0008}
 #cropRect .h{position:absolute;width:18px;height:18px;background:#fff;border:2px solid var(--acc);border-radius:50%}
 #cropRect .g{position:absolute;inset:0;background:linear-gradient(#fff6,#fff6) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 66.66% 0/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff6,#fff6) 0 66.66%/100% 1px no-repeat;pointer-events:none}
 #toTop{position:fixed;left:14px;bottom:14px;z-index:15;width:44px;height:44px;border-radius:50%;border:none;background:var(--acc);color:#fff;font-size:22px;line-height:44px;padding:0;box-shadow:0 3px 10px #0004;opacity:.88}#toTop:hover{opacity:1}
@@ -81,7 +81,7 @@ const groups=ts=>{const m=new Map();for(const t of ts){const g=t.group||'Vlastn�
 const KEYS=['sel','who','cap','move','out','date','crop','fill','col'];
 let P=null,S=null,LAST=null,VER=-1,F={q:'',who:'',open:false,sel:false,out:false},CNT={},POLL=null;
 
-function route(){clearInterval(POLL);document.querySelectorAll('body>.modal:not(#zoom)').forEach(m=>m.remove());const h=location.hash;if(h.startsWith('#p/'))openProject(decodeURIComponent(h.slice(3)));else if(h.startsWith('#help'))help(h.slice(6)||'navod');else home()}
+function route(){clearInterval(POLL);OPEN.forEach(o=>{o.pop=true});OPEN.slice().forEach(o=>o.close());OPEN=[];const h=location.hash;if(h.startsWith('#p/'))openProject(decodeURIComponent(h.slice(3)));else if(h.startsWith('#help'))help(h.slice(6)||'navod');else home()}
 window.onhashchange=route;
 addEventListener('scroll',()=>$('#toTop').classList.toggle('hidden',scrollY<600),{passive:true});
 document.addEventListener('DOMContentLoaded',()=>$('#toTop').onclick=()=>scrollTo({top:0,behavior:'smooth'}));
@@ -104,7 +104,24 @@ async function home(){
  $('#newP').onclick=()=>newProject(ts);$('#newT').onclick=()=>editTemplate();
  document.querySelectorAll('[data-edit]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=clone(ts.find(t=>t.id==a.dataset.edit));if(t.source=='cdsm'){delete t.id;delete t.source;t.name+=' (upraveno)'}editTemplate(t)});
 }
-function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box">${html}</div>`;document.body.appendChild(m);m.onclick=e=>{if(e.target==m)m.remove()};return m}
+/* Okna a detail fotky mají vlastní krok v historii prohlížeče: tlačítko Zpět je zavře (u rozdělané úpravy se zeptá). */
+let OPEN=[],SKIP=0,PEND=null;
+function overlay(el,close){history.pushState({fk:1},'');const o={el,close,dirty:null,pop:false};OPEN.push(o);return o}
+function closed(o){const k=OPEN.indexOf(o);if(k<0)return;OPEN.splice(k,1);if(!o.pop){SKIP++;history.back()}}
+const askClose=o=>!(o.dirty&&o.dirty())||confirm('Zavřít bez uložení? Rozdělané úpravy se ztratí.');
+addEventListener('popstate',()=>{
+ if(SKIP){SKIP--;if(!SKIP&&PEND){const h=PEND;PEND=null;location.hash=h}return}
+ const o=OPEN[OPEN.length-1];if(!o)return;
+ if(!askClose(o)){history.pushState({fk:1},'');return}
+ o.pop=true;o.close()});
+function goHash(h){if(SKIP)PEND=h;else location.hash=h}
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box">${html}</div>`;document.body.appendChild(m);
+ const o=overlay(m,()=>m.remove());const rm=m.remove.bind(m);m.remove=()=>{if(m._gone)return;m._gone=1;rm();closed(o)};
+ m.dirty=f=>{o.dirty=f};m.onclick=e=>{if(e.target==m&&askClose(o))m.remove()};return m}
+function touchWatch(m){let t=false;const box=m.querySelector('.box');const on=e=>{if(!e.target.closest('#cNo,#cOk,#colNo,#colOk,#colDel,#cDel'))t=true};
+ box.addEventListener('pointerdown',on,true);box.addEventListener('input',on,true);m.dirty(()=>t)}
+function showZoom(url){const z=$('#zoom');z.querySelector('img').src=url;z.classList.remove('hidden');
+ const o=overlay(z,()=>z.classList.add('hidden'));z.onclick=()=>{z.classList.add('hidden');closed(o)}}
 function newProject(ts,pre){
  const y=new Date().getFullYear()+1;
  const m=modal(`<h2 style="margin-top:0">${pre?'Nastavení projektu':'Nový projekt'}</h2><div class="form">
@@ -125,7 +142,7 @@ function newProject(ts,pre){
  $('#fOk',m).onclick=async()=>{const b={name:$('#fN',m).value.trim(),year:+$('#fY',m).value,source:$('#fS',m).value.trim(),recursive:$('#fR',m).checked,sort:$('#fO',m).value,noexif_u:$('#fX',m).checked};
   if(!b.name||!b.source)return alert('Vyplň název a složku');
   try{if(pre){b.template=ts.find(t=>t.id==$('#fT',m).value);if($('#fE',m))b.export_dir=$('#fE',m).value.trim();const r=await post(`api/p/${P.id}/settings`,b);m.remove();load(r)}
-   else{b.template=$('#fT',m).value;const r=await post('api/projects',b);m.remove();location.hash='#p/'+encodeURIComponent(r.id)}}catch(e){alert(e.message)}};
+   else{b.template=$('#fT',m).value;const r=await post('api/projects',b);m.remove();goHash('#p/'+encodeURIComponent(r.id))}}catch(e){alert(e.message)}};
 }
 async function browse(path,el,pick){
  el.classList.remove('hidden');
@@ -259,7 +276,7 @@ function collageDlg(id){
  <div class="m" style="font-size:12px;margin-top:4px">Klikni do políčka koláže a pak na fotku dole – vloží se do něj. Tažením fotku v políčku posuneš, posuvníkem přiblížíš. Fotky z jiných týdnů sem nejdřív přesuň přes „Přesunout do…“.</div>
  <div id="colStrip"></div>
  <div class="btns" style="margin-top:8px;align-items:center"><span id="colInfo" class="m" style="font-size:12px"></span><span style="flex:1"></span>${old?'<button id="colDel" class="x">Zrušit koláž</button>':''}<button id="colNo">Storno</button><button class="pri" id="colOk">Uložit koláž</button></div>`);
- m.querySelector('.box').style.maxWidth='min(760px,96vw)';
+ m.querySelector('.box').style.maxWidth='min(760px,96vw)';touchWatch(m);
  const cv=$('#colCv',m);const CW=Math.max(220,Math.min(700,innerWidth*0.88,(innerHeight-330)*R));cv.width=1000;cv.height=Math.round(1000/R);cv.style.width=CW+'px';cv.style.height=(CW/R)+'px';
  const imgs={};const getImg=f=>{if(!imgs[f]){imgs[f]=new Image();imgs[f].onload=draw;imgs[f].src=imgUrl(f,'preview')}return imgs[f]};
  const n=()=>LAY[col.l][1].length;
@@ -422,7 +439,7 @@ function avgColor(url,c){const key=url+c.join();if(AVG[key])return Promise.resol
 function card(i){
  const d=document.createElement('div');const w=wk(i);const isSel=S.sel[w]==i.f;
  d.className='card'+(isSel?' sel':'')+(S.out[i.f]?' out':'');
- const ph=document.createElement('div');ph.className='ph';ph.appendChild(thumbBox(i,w,170));ph.onclick=()=>{const z=$('#zoom');z.querySelector('img').src=`api/p/${encodeURIComponent(P.id)}/preview/${i.f.split('/').map(encodeURIComponent).join('/')}`;z.classList.remove('hidden')};d.appendChild(ph);
+ const ph=document.createElement('div');ph.className='ph';ph.appendChild(thumbBox(i,w,170));ph.onclick=()=>showZoom(`api/p/${encodeURIComponent(P.id)}/preview/${i.f.split('/').map(encodeURIComponent).join('/')}`);d.appendChild(ph);
  const inCol=Object.entries(S.col||{}).some(([k,c])=>c.cells.some(x=>x&&x.f==i.f));const cr=cropOf(i,w);const t=tgt(w=='U'?'1':w);const cw=cr.c?Math.round(cr.c[2]*i.w):null;
  const low=cr.c&&cw<t.w_px&&Math.abs(cr.c[2]*i.w/(cr.c[3]*i.h)-ratio(w=='U'?'1':w))/ratio(w=='U'?'1':w)<=0.015;
  const est=i.dsrc!='exif';
@@ -465,7 +482,7 @@ function dateDlg(i){
   await post(`api/p/${P.id}/ops`,[op]);const d=await api('api/p/'+encodeURIComponent(P.id));const y=scrollY;load(d);scrollTo(0,y)};
  $('#dNo',m).onclick=()=>m.remove();$('#dOk',m).onclick=()=>{const v=$('#dD',m).value;if(!v)return alert('Zadejte datum');set(v)};
  if($('#dR',m))$('#dR',m).onclick=()=>set(null);setTimeout(()=>$('#dD',m).focus(),50)}
-$('#zoom').onclick=()=>$('#zoom').classList.add('hidden');
+
 
 /* ---------- ořez ---------- */
 function cropEditor(i,sid){
@@ -478,14 +495,14 @@ function cropEditor(i,sid){
  let R=R0,mode='tpl';
  if(c){const cr=c[2]*i.w/(c[3]*i.h);if(Math.abs(cr-R0)/R0>0.015){const f=PRE.find(p=>p[2]&&Math.abs(cr-p[2])/p[2]<0.015);if(f){mode=f[0];R=f[2]}else{mode='free';R=null}}}
  const m=modal(`<h2 style="margin:0 0 8px">Ořez – ${esc(i.f)} <small style="font-weight:400;color:#777">${esc(slotName(sid))}</small></h2>
- <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start"><div id="cropWrap"><img id="cImg" src="api/p/${encodeURIComponent(P.id)}/preview/${i.f.split('/').map(encodeURIComponent).join('/')}"><div id="cropRect"><div class="g"></div></div></div>
+ <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start"><div id="cropWrap"><div id="cropShade"><div id="cropHole"></div></div><img id="cImg" src="api/p/${encodeURIComponent(P.id)}/preview/${i.f.split('/').map(encodeURIComponent).join('/')}"><div id="cropRect"><div class="g"></div></div></div>
  <div style="font-size:12px;color:#555;width:220px">Náhled výsledku (${t.w_mm}×${t.h_mm} mm)<canvas id="cPrev" style="display:block;margin-top:4px;width:220px;box-shadow:0 1px 4px #0004;background:#fff"></canvas>
  <div id="cFillBox" style="margin-top:8px">Výplň okrajů<br><select id="cFill" style="width:100%"><option value="blur">Navázat rozmazaným okolím (doporučeno)</option><option value="avg">Průměrná barva fotky</option><option value="#ffffff">Bílá</option><option value="#000000">Černá</option><option value="custom">Vlastní barva…</option></select>
  <input type="color" id="cCol" value="#ffffff" style="width:100%;margin-top:4px;display:none"></div></div></div>
  <div class="btns" style="margin-top:8px;align-items:center"><label style="font-size:12px">Poměr stran <select id="cR">${PRE.map(p=>`<option value="${p[0]}">${esc(p[1])}</option>`).join('')}</select></label>
  <button id="cAuto">✨ Navrhnout automaticky</button><button id="cMax">⤢ Co největší</button><button id="cDel">Zrušit ruční ořez</button></div>
  <div class="btns" style="align-items:center"><span id="cInfo" class="m" style="font-size:12px"></span><span style="flex:1"></span><button id="cNo">Storno</button><button class="pri" id="cOk">Uložit ořez</button></div>`);
- const img=$('#cImg',m),rect=$('#cropRect',m),sel=$('#cR',m);sel.value=mode;
+ const img=$('#cImg',m),rect=$('#cropRect',m),sel=$('#cR',m);sel.value=mode;touchWatch(m);
  let fill=(S.fill||{})[i.f]||'blur';const fs=$('#cFill',m),cc=$('#cCol',m);
  if(['blur','avg','#ffffff','#000000'].includes(fill))fs.value=fill;else{fs.value='custom';cc.value=fill;cc.style.display='block'}
  fs.onchange=()=>{if(fs.value=='custom'){cc.style.display='block';fill=cc.value}else{cc.style.display='none';fill=fs.value}preview()};cc.oninput=()=>{fill=cc.value;preview()};
@@ -507,7 +524,7 @@ function cropEditor(i,sid){
  // přepočet výřezu na nový poměr se zachováním středu
  const reshape=r=>{if(!r||!c)return;const cx=c[0]+c[2]/2,cy=c[1]+c[3]/2;let w=c[2],h=w*ar/r;if(h>1){h=1;w=h*r/ar}if(w>1){w=1;h=w*ar/r}
   c=[Math.min(Math.max(0,cx-w/2),1-w),Math.min(Math.max(0,cy-h/2),1-h),w,h]};
- const draw=()=>{const W=img.clientWidth,H=img.clientHeight;rect.style.left=c[0]*W+'px';rect.style.top=c[1]*H+'px';rect.style.width=c[2]*W+'px';rect.style.height=c[3]*H+'px';
+ const hole=$('#cropHole',m);const draw=()=>{const W=img.clientWidth,H=img.clientHeight;for(const e of [rect,hole]){e.style.left=c[0]*W+'px';e.style.top=c[1]*H+'px';e.style.width=c[2]*W+'px';e.style.height=c[3]*H+'px'}
   const pw=Math.round(c[2]*i.w),ph=Math.round(c[3]*i.h),cr=pw/ph,diff=Math.abs(cr-R0)/R0>0.015;
   $('#cInfo',m).innerHTML=`výřez ${pw}×${ph} px ${pw<t.w_px&&!diff?`<b style="color:#c62828">– méně než ${t.w_px} px</b>`:'✓'}${diff?` · <b style="color:#b26a00">jiný poměr než šablona – okraje se doplní podle volby „Výplň okrajů“</b>`:''}`;preview()};
  const auto=async()=>{$('#cInfo',m).textContent='hledám…';const r=await api(`api/p/${encodeURIComponent(P.id)}/autocrop/${i.f.split('/').map(encodeURIComponent).join('/')}?r=${R||R0}`);c=r.crop;if(!R)reshape(R0);draw()};

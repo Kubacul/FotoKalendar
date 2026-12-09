@@ -1,5 +1,9 @@
 # Změny
 
+## 1.10.1 – 2026-12-09
+- **Tlačítko Zpět v prohlížeči / na mobilu** zavře otevřený detail fotky nebo okno (ořez, koláž, datum…) a nechá vás v projektu – už neskočí na předchozí stránku. U rozdělaného ořezu nebo koláže se nejdřív zeptá, jestli zavřít bez uložení.
+- **Ořez:** ztmavne jen část fotky mimo výřez, ovládání (poměr stran, výplň okrajů) zůstává světlé.
+
 ## 1.10.0 – 2026-12-09
 - **🧩 Koláž:** víc fotek na jednu stránku – 6 rozložení (2–4 fotky), nastavitelné mezery a jejich barva, posun a přiblížení fotky v každém políčku, živý náhled. Export z koláže složí jeden obrázek v rozměru šablony; v přehledu osob se počítají i fotky z koláží.
 
