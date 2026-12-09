@@ -1,5 +1,10 @@
 # Změny
 
+## 1.8.0 – 2026-12-09
+- **✅ Jen vybrané:** finální přehled – u každé stránky jen vybraná fotka, takže je hned vidět, co bude na kterém týdnu/měsíci.
+- **Plovoucí lišta stránek na mobilu:** barevná mřížka týdnů zůstává nahoře i při posouvání, kliknutí na stránku na ni skočí (a neschová ji pod lištu).
+- **Online ukázka** v prohlížeči: https://kubacul.github.io/FotoKalendar/
+
 ## 1.7.0 – 2026-12-09
 - **🪄 Roztřídit automaticky:** nezařazené fotky rozdělí do stránek podle data pořízení, nebo náhodně (rovnoměrně, nejdřív do prázdných stránek).
 - **✨ Vybrat automaticky:** doplní vybranou fotku na všech stránkách bez výběru – nebo jen na jedné tlačítkem *✨ vybrat* v jejím nadpisu. Přednost mají fotky s lidmi (a s těmi, kdo jsou ve výběru zatím méně), s dostatečným rozlišením a datem z fotoaparátu.

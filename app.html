@@ -55,7 +55,10 @@ section h2{font-size:15px;margin:0 0 8px;display:flex;gap:10px;align-items:basel
 h3.tog.sub{font-size:13px;margin:10px 0 6px;padding:4px 6px;background:#f6f6f6;border-radius:6px}
 .seg button{margin-left:2px}
 button.mini{font-size:11px;padding:1px 6px}
-@media (max-width:700px){header{position:static}main{padding:8px}.card{width:calc(50% - 5px)}.ph{height:150px}}
+@media (max-width:700px){header{position:static}header.proj{display:contents}header.proj>*{margin-left:10px;margin-right:10px}main{padding:8px}.card{width:calc(50% - 5px)}.ph{height:150px}
+ header.proj #grid{position:sticky;top:0;z-index:6;background:#fff;margin:0;padding:6px 10px;border-bottom:1px solid #ddd;box-shadow:0 2px 4px #0001;grid-template-columns:repeat(auto-fill,minmax(29px,1fr));gap:2px}
+ header.proj .cell{font-size:10px;padding:3px 0}}
+.fin .card{outline:2px solid var(--ok)}
 </style></head><body>
 <div id="upd" class="hidden"></div><div id="root"></div><div id="toast" class="hidden"></div>
 <div id="zoom" class="modal hidden"><img></div>
@@ -67,7 +70,7 @@ const post=(u,b)=>api(u,{body:b??{}});
 const TYP={weekly:'týdenní',biweekly:'čtrnáctidenní',monthly:'měsíční',bimonthly:'dvouměsíční',free:'volné strany'};
 const groups=ts=>{const m=new Map();for(const t of ts){const g=t.group||'Vlastní šablony';if(!m.has(g))m.set(g,[]);m.get(g).push(t)}return[...m]};
 const KEYS=['sel','who','cap','move','out','date','crop','fill'];
-let P=null,S=null,LAST=null,VER=-1,F={q:'',open:false,out:false},CNT={},POLL=null;
+let P=null,S=null,LAST=null,VER=-1,F={q:'',open:false,sel:false,out:false},CNT={},POLL=null;
 
 function route(){clearInterval(POLL);document.querySelectorAll('body>.modal:not(#zoom)').forEach(m=>m.remove());const h=location.hash;if(h.startsWith('#p/'))openProject(decodeURIComponent(h.slice(3)));else if(h.startsWith('#help'))help(h.slice(6)||'navod');else home()}
 window.onhashchange=route;
@@ -175,33 +178,36 @@ function cropOf(i,sid){const k=sid=='T'?'T':'S';const c=(S.crop[i.f]||{})[k];if(
  if(i.shape==k)return{c:[0,0,1,1],src:'hotovo'};return{c:null,src:'auto'}}
 
 function build(){
- $('#root').innerHTML=`<header><h1><a href="#" style="text-decoration:none">◀</a> ${esc(P.name)} <small>${P.year} · ${esc(T().name)} · ${P.items.length} fotek</small></h1>
+ $('#root').innerHTML=`<header class="proj"><h1><a href="#" style="text-decoration:none">◀</a> ${esc(P.name)} <small>${P.year} · ${esc(T().name)} · ${P.items.length} fotek</small></h1>
  <div class="grid" id="grid"></div>
  <div class="legend"><span><b style="background:var(--ok)"></b>vybráno</span><span><b style="background:var(--warn)"></b>jsou kandidáti</span><span><b style="background:var(--bad)"></b>nic</span><span id="stats"></span></div>
  <div id="people"></div>
  <div class="tools"><span class="seg">Řadit: <button data-sort="slot">📅 do stránek</button><button data-sort="month">🗓 po měsících</button><button data-sort="none">📂 netřídit</button></span>
  <button id="bSort">🪄 Roztřídit automaticky</button><button id="bPick">✨ Vybrat automaticky</button>
  <button id="cAll" title="Sbalit všechny sekce">⊟ Sbalit vše</button><button id="eAll" title="Rozbalit všechny sekce">⊞ Rozbalit vše</button></div>
- <div class="tools"><input id="q" placeholder="Hledat osobu / soubor…" style="width:180px"><button id="fOpen">Jen nevybrané</button><button id="fOut">Zobrazit vyřazené</button>
+ <div class="tools"><input id="q" placeholder="Hledat osobu / soubor…" style="width:180px"><button id="fOpen">Jen nevybrané</button><button id="fSel" title="Finální přehled – u každé stránky jen vybraná fotka">✅ Jen vybrané</button><button id="fOut">Zobrazit vyřazené</button>
  <button id="bScan">↻ Načíst složku znovu</button><button id="bSet">⚙ Nastavení</button><button id="bExp" class="pri">⬇ Export do tisku</button><button onclick="connectDlg()">📱 Připojit další zařízení</button><button onclick="location.hash='#help'">❓ Nápověda</button><span id="sync"></span></div></header><main id="main"></main>`;
  document.querySelectorAll('[data-sort]').forEach(x=>{x.classList.toggle('on',x.dataset.sort==(P.sort||'slot'));x.onclick=()=>setSort(x.dataset.sort)});
  $('#bSort').onclick=autoSortDlg;$('#bPick').onclick=()=>autoPickDlg();
  $('#cAll').onclick=()=>setAllCol(true);$('#eAll').onclick=()=>setAllCol(false);
  $('#q').oninput=e=>{F.q=e.target.value;render()};
- $('#fOpen').onclick=e=>{F.open=!F.open;e.target.classList.toggle('on',F.open);render()};
+ $('#fOpen').onclick=e=>{F.open=!F.open;if(F.open)F.sel=false;e.target.classList.toggle('on',F.open);$('#fSel').classList.remove('on');render()};
+ $('#fSel').onclick=e=>{F.sel=!F.sel;if(F.sel)F.open=false;e.target.classList.toggle('on',F.sel);$('#fOpen').classList.remove('on');render()};
  $('#fOut').onclick=e=>{F.out=!F.out;e.target.classList.toggle('on',F.out);render()};
  $('#bScan').onclick=async()=>{$('#bScan').textContent='Načítám…';load(await post(`api/p/${P.id}/scan`))};
  $('#bSet').onclick=async()=>newProject(await api('api/templates'),P);
  $('#bExp').onclick=exportDlg;
 }
+function goSec(id){const e=document.getElementById('s-'+id);if(!e)return;const h=$('header.proj');const g=$('#grid');
+ const bar=getComputedStyle(h).display=='contents'?g.offsetHeight:h.offsetHeight;scrollTo({top:e.getBoundingClientRect().top+scrollY-bar-6,behavior:'smooth'})}
 function stt(id){if(chosen(id))return '✅ vybráno';const n=CNT[id]||0;return n?'🟡 '+n+(n==1?' fotka':n<5?' fotky':' fotek'):'⬜ volný'}
 function render(){
  CNT={};for(const i of P.items)if(!S.out[i.f]){const w=wk(i);CNT[w]=(CNT[w]||0)+1}
  const g=$('#grid');g.innerHTML='';let ok=0,empty=0;
- {const d=document.createElement('div');d.className='cell wide';d.style.background='#777';d.textContent='Nezař. '+(CNT.U||0);d.title='Nezařazené fotky';d.onclick=()=>{if(COL.has('U')){COL.delete('U');saveCol();render()}const e=document.getElementById('s-U');e&&e.scrollIntoView({behavior:'smooth',block:'start'})};g.appendChild(d)}
+ {const d=document.createElement('div');d.className='cell wide';d.style.background='#777';d.textContent='Nezař. '+(CNT.U||0);d.title='Nezařazené fotky';d.onclick=()=>{if(COL.has('U')){COL.delete('U');saveCol();render()}goSec('U')};g.appendChild(d)}
  for(const id of slotIds()){const st=chosen(id)?'ok':(CNT[id]?'cand':'empty');if(st=='ok')ok++;if(st=='empty')empty++;
   const d=document.createElement('div');d.className='cell '+st+(id=='T'?' wide':'');const sl0=P.slots.find(s=>s.id==id);d.textContent=id=='T'?'Titulka':(T().type=='weekly'?sl0.label.replace('Týden ',''):T().type=='biweekly'?sl0.label.replace('Týdny ',''):(T().type=='monthly'||T().type=='bimonthly')?sl0.label.slice(0,3):id);if(T().type=='biweekly')d.classList.add('wide');
-  d.title=slotName(id)+' · '+(CNT[id]||0)+' fotek';d.onclick=()=>{if(COL.has(id)){COL.delete(id);saveCol();render()}const e=document.getElementById('s-'+id);e&&e.scrollIntoView({behavior:'smooth',block:'start'})};g.appendChild(d)}
+  d.title=slotName(id)+' · '+(CNT[id]||0)+' fotek';d.onclick=()=>{if(COL.has(id)&&!F.sel){COL.delete(id);saveCol();render()}goSec(id)};g.appendChild(d)}
  const tot=slotIds().length;$('#stats').textContent=`Vybráno ${ok}/${tot} · prázdných ${empty} · nezařazených ${CNT.U||0}`;
  people();
  const m=$('#main');m.innerHTML='';const q=F.q.trim().toLowerCase();
@@ -209,7 +215,7 @@ function render(){
  const MN=['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
  // Nezařazené – vždy nahoře
  const mkHead=(tag,key,html,cls)=>{const e=document.createElement(tag);const c=isCol(key);e.className='tog'+(cls?' '+cls:'');e.innerHTML=`<span class="arr">${c?'▸':'▾'}</span> `+html;e.onclick=ev=>{if(ev.target.closest('a,button,select,input'))return;toggleCol(key)};return e};
- {let ps=P.items.filter(i=>wk(i)=='U');const nOut=ps.filter(i=>S.out[i.f]).length;if(!F.out)ps=ps.filter(i=>!S.out[i.f]);ps=ps.filter(match);
+ if(!F.sel){let ps=P.items.filter(i=>wk(i)=='U');const nOut=ps.filter(i=>S.out[i.f]).length;if(!F.out)ps=ps.filter(i=>!S.out[i.f]);ps=ps.filter(match);
   if(ps.length||P.sort!='slot'){
    const s=document.createElement('section');s.id='s-U';
    s.appendChild(mkHead('h2','U',`Nezařazené fotky <small>${P.sort=='none'?'fotky se netřídí – přiřaď je přes „Přesunout do…“':P.sort=='month'?'seskupené podle měsíce pořízení – přiřaď je přes „Přesunout do…“':'fotky bez spolehlivého data nebo mimo kalendář – přiřaď je přes „Přesunout do…“'}</small><span class="st" style="background:#777">${ps.length}</span>${nOut&&!F.out?`<small>(${nOut} vyřazeno)</small>`:''}`));
@@ -231,6 +237,10 @@ function render(){
  for(const id of slotIds()){
   let ps=P.items.filter(i=>wk(i)==id);const nOut=ps.filter(i=>S.out[i.f]).length;if(!F.out)ps=ps.filter(i=>!S.out[i.f]);ps=ps.filter(match);
   if(F.open&&chosen(id))continue;if(q&&!ps.length)continue;
+  if(F.sel){const s=document.createElement('section');s.id='s-'+id;s.className='fin';const sl=P.slots.find(x=>x.id==id);const f=S.sel[id];
+   s.innerHTML=`<h2>${esc(id=='T'?'Titulní strana':sl.label)} <small>${sl&&sl.sub?esc(sl.sub):''}</small>${f?'':'<span class="st" style="background:var(--bad)">nevybráno</span>'}</h2>`;
+   if(f&&P.byF[f]){const cs=document.createElement('div');cs.className='cards';cs.appendChild(card(P.byF[f]));s.appendChild(cs)}
+   m.appendChild(s);continue}
   const s=document.createElement('section');s.id='s-'+id;const st=chosen(id)?['vybráno','var(--ok)']:(ps.length?['vybrat','var(--warn)']:['nic nemáme','var(--bad)']);
   const sl=P.slots.find(x=>x.id==id);const t=tgt(id);
   s.appendChild(mkHead('h2',id,`${esc(id=='T'?'Titulní strana':sl.label)} <small>${sl&&sl.sub?esc(sl.sub)+' · ':''}fotka ${t.w_mm}×${t.h_mm} mm, min. ${t.w_px}×${t.h_px} px</small><span class="st" style="background:${st[1]}">${st[0]}</span><small>${fotek(ps.length)}</small>${!chosen(id)&&ps.length?`<button class="mini" data-pick="${id}" title="Vybrat nejlepší fotku automaticky">✨ vybrat</button>`:''}${nOut&&!F.out?`<small>(${nOut} vyřazeno)</small>`:''}`));

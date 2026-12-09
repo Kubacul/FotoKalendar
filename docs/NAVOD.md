@@ -95,7 +95,9 @@ U každé fotky jsou tyto ovládací prvky:
 - **Kdo je na fotce** – jména oddělená čárkou. Nahoře uvidíte přehled, kolikrát je kdo ve výběru, a pole *Hledat* najde fotky podle jména.
 - **Popisek** – objeví se u vybrané fotky. Maximální délku hlídá šablona.
 
-Tlačítko **Jen nevybrané** skryje hotové stránky.
+Tlačítko **Jen nevybrané** skryje hotové stránky. Tlačítko **✅ Jen vybrané** ukáže finální přehled: u každé stránky jen vybranou fotku (stránky bez výběru jsou označené *nevybráno*), takže hned vidíte, jaká fotka bude na jakém týdnu nebo měsíci.
+
+Barevná lišta se stránkami nahoře zůstává při posouvání vidět i na mobilu, takže pořád víte, které stránky jsou ještě volné. Kliknutím na stránku v liště na ni skočíte.
 
 **Automatika:**
 - **🪄 Roztřídit automaticky** – nezařazené fotky rozdělí do stránek *podle data pořízení* (fotky bez data zůstanou stranou) nebo *náhodně* (rovnoměrně, nejdřív do prázdných stránek). Hodí se hlavně v režimech *po měsících* a *netřídit*.
