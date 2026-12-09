@@ -60,6 +60,8 @@ button.mini{font-size:11px;padding:1px 6px}
  header.proj #grid{position:sticky;top:0;z-index:6;background:#fff;margin:0;padding:6px 10px;border-bottom:1px solid #ddd;box-shadow:0 2px 4px #0001;grid-template-columns:repeat(auto-fill,minmax(29px,1fr));gap:2px}
  header.proj .cell{font-size:10px;padding:3px 0}}
 .fin .card{outline:2px solid var(--ok)}
+#people .pp{cursor:pointer;border-radius:8px;padding:0 4px}#people .pp:hover{background:#eef3fb}#people .pp.on{background:var(--acc);color:#fff}#people .pp.on b{color:#fff}
+.cell.dim{opacity:.22}
 </style></head><body>
 <div id="upd" class="hidden"></div><div id="root"></div><div id="toast" class="hidden"></div><button id="toTop" class="hidden" title="Nahoru" aria-label="Nahoru">↑</button>
 <div id="zoom" class="modal hidden"><img></div>
@@ -71,7 +73,7 @@ const post=(u,b)=>api(u,{body:b??{}});
 const TYP={weekly:'týdenní',biweekly:'čtrnáctidenní',monthly:'měsíční',bimonthly:'dvouměsíční',free:'volné strany'};
 const groups=ts=>{const m=new Map();for(const t of ts){const g=t.group||'Vlastní šablony';if(!m.has(g))m.set(g,[]);m.get(g).push(t)}return[...m]};
 const KEYS=['sel','who','cap','move','out','date','crop','fill'];
-let P=null,S=null,LAST=null,VER=-1,F={q:'',open:false,sel:false,out:false},CNT={},POLL=null;
+let P=null,S=null,LAST=null,VER=-1,F={q:'',who:'',open:false,sel:false,out:false},CNT={},POLL=null;
 
 function route(){clearInterval(POLL);document.querySelectorAll('body>.modal:not(#zoom)').forEach(m=>m.remove());const h=location.hash;if(h.startsWith('#p/'))openProject(decodeURIComponent(h.slice(3)));else if(h.startsWith('#help'))help(h.slice(6)||'navod');else home()}
 window.onhashchange=route;
@@ -215,15 +217,17 @@ async function uploadFiles(fs){
 function stt(id){if(chosen(id))return '✅ vybráno';const n=CNT[id]||0;return n?'🟡 '+n+(n==1?' fotka':n<5?' fotky':' fotek'):'⬜ volný'}
 function render(){
  CNT={};for(const i of P.items)if(!S.out[i.f]){const w=wk(i);CNT[w]=(CNT[w]||0)+1}
+ const WHO=new Set();if(F.who)for(const i of P.items)if(!S.out[i.f]&&(S.who[i.f]||'').split(/[,;]+/).some(n=>n.trim().toLowerCase()==F.who))WHO.add(wk(i));
  const g=$('#grid');g.innerHTML='';let ok=0,empty=0;
  {const d=document.createElement('div');d.className='cell wide';d.style.background='#777';d.textContent='Nezař. '+(CNT.U||0);d.title='Nezařazené fotky';d.onclick=()=>{if(COL.has('U')){COL.delete('U');saveCol();render()}goSec('U')};g.appendChild(d)}
  for(const id of slotIds()){const st=chosen(id)?'ok':(CNT[id]?'cand':'empty');if(st=='ok')ok++;if(st=='empty')empty++;
-  const d=document.createElement('div');d.className='cell '+st+(id=='T'?' wide':'');const sl0=P.slots.find(s=>s.id==id);d.textContent=id=='T'?'Titulka':(T().type=='weekly'?sl0.label.replace('Týden ',''):T().type=='biweekly'?sl0.label.replace('Týdny ',''):(T().type=='monthly'||T().type=='bimonthly')?sl0.label.slice(0,3):id);if(T().type=='biweekly')d.classList.add('wide');
+  const d=document.createElement('div');d.className='cell '+st+(id=='T'?' wide':'')+(F.who&&!WHO.has(id)?' dim':'');const sl0=P.slots.find(s=>s.id==id);d.textContent=id=='T'?'Titulka':(T().type=='weekly'?sl0.label.replace('Týden ',''):T().type=='biweekly'?sl0.label.replace('Týdny ',''):(T().type=='monthly'||T().type=='bimonthly')?sl0.label.slice(0,3):id);if(T().type=='biweekly')d.classList.add('wide');
   d.title=slotName(id)+' · '+(CNT[id]||0)+' fotek';d.onclick=()=>{if(COL.has(id)&&!F.sel){COL.delete(id);saveCol();render()}goSec(id)};g.appendChild(d)}
  const tot=slotIds().length;$('#stats').textContent=`Vybráno ${ok}/${tot} · prázdných ${empty} · nezařazených ${CNT.U||0}`;
  people();
  const m=$('#main');m.innerHTML='';const q=F.q.trim().toLowerCase();
- const match=i=>!q||(S.who[i.f]||'').toLowerCase().includes(q)||i.f.toLowerCase().includes(q);
+ const hasWho=i=>!F.who||(S.who[i.f]||'').split(/[,;]+/).some(n=>n.trim().toLowerCase()==F.who);
+ const match=i=>hasWho(i)&&(!q||(S.who[i.f]||'').toLowerCase().includes(q)||i.f.toLowerCase().includes(q));
  const MN=['Leden','Únor','Březen','Duben','Květen','Červen','Červenec','Srpen','Září','Říjen','Listopad','Prosinec'];
  // Nezařazené – vždy nahoře
  const mkHead=(tag,key,html,cls)=>{const e=document.createElement(tag);const c=isCol(key);e.className='tog'+(cls?' '+cls:'');e.innerHTML=`<span class="arr">${c?'▸':'▾'}</span> `+html;e.onclick=ev=>{if(ev.target.closest('a,button,select,input'))return;toggleCol(key)};return e};
@@ -248,9 +252,10 @@ function render(){
    m.appendChild(s)}}
  for(const id of slotIds()){
   let ps=P.items.filter(i=>wk(i)==id);const nOut=ps.filter(i=>S.out[i.f]).length;if(!F.out)ps=ps.filter(i=>!S.out[i.f]);ps=ps.filter(match);
-  if(F.open&&chosen(id))continue;if(q&&!ps.length)continue;
+  if(F.open&&chosen(id))continue;if((q||F.who)&&!F.sel&&!ps.length)continue;
   if(F.sel){const s=document.createElement('section');s.id='s-'+id;s.className='fin';const sl=P.slots.find(x=>x.id==id);const f=S.sel[id];
    s.innerHTML=`<h2>${esc(id=='T'?'Titulní strana':sl.label)} <small>${sl&&sl.sub?esc(sl.sub):''}</small>${f?'':'<span class="st" style="background:var(--bad)">nevybráno</span>'}</h2>`;
+   if(F.who&&!(f&&hasWho(P.byF[f]||{f})))continue;
    if(f&&P.byF[f]){const cs=document.createElement('div');cs.className='cards';cs.appendChild(card(P.byF[f]));s.appendChild(cs)}
    m.appendChild(s);continue}
   const s=document.createElement('section');s.id='s-'+id;const st=chosen(id)?['vybráno','var(--ok)']:(ps.length?['vybrat','var(--warn)']:['nic nemáme','var(--bad)']);
@@ -317,7 +322,8 @@ async function setSort(v){try{const r=await post(`api/p/${P.id}/settings`,{sort:
 function people(){const cnt={};const ch=new Set(Object.values(S.sel));
  for(const [f,w] of Object.entries(S.who))for(const n of w.split(/[,;]+/).map(x=>x.trim()).filter(Boolean)){const k=n.toLowerCase();cnt[k]=cnt[k]||{n,a:0,s:0};cnt[k].a++;if(ch.has(f))cnt[k].s++}
  const l=Object.values(cnt).sort((a,b)=>b.s-a.s||b.a-a.a);
- $('#people').innerHTML=l.length?'Osoby (ve výběru / označeno): '+l.map(x=>`<span><b>${esc(x.n)}</b> ${x.s}/${x.a}</span>`).join(' · '):'Osoby: u fotky napiš do pole „Kdo je na fotce“.'}
+ $('#people').innerHTML=l.length?'Osoby (ve výběru / označeno – klikni pro filtr): '+l.map(x=>`<span class="pp${F.who==x.n.toLowerCase()?' on':''}" data-who="${esc(x.n.toLowerCase())}" title="Ukázat jen stránky s fotkami, kde je ${esc(x.n)}"><b>${esc(x.n)}</b> ${x.s}/${x.a}</span>`).join(' · ')+(F.who?' <button class="mini" data-who="">✕ zrušit filtr osoby</button>':''):'Osoby: u fotky napiš do pole „Kdo je na fotce“.';
+ document.querySelectorAll('#people [data-who]').forEach(e=>e.onclick=()=>{F.who=F.who==e.dataset.who?'':e.dataset.who;render();scrollTo({top:0})})}
 function thumbBox(i,sid,h){
  const {c}=cropOf(i,sid);const url=`api/p/${encodeURIComponent(P.id)}/thumb/${i.f.split('/').map(encodeURIComponent).join('/')}`;
  if(!c||sid=='U'){const im=new Image();im.loading='lazy';im.src=url;im.style.cssText='max-width:100%;max-height:100%';return im}

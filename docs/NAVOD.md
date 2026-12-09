@@ -92,7 +92,7 @@ U každé fotky jsou tyto ovládací prvky:
 - **✂ Ořez** – viz kapitola 6.
 - **✕ Vyřadit** – fotka zmizí ze seznamu. Ukážete ji znovu tlačítkem *Zobrazit vyřazené*, vrátíte přes *↩ Vrátit*.
 - **Přesunout do…** – přesun fotky na jinou stránku, na titulní stranu nebo do Nezařazených. U každé stránky ukazuje stav (✅ vybráno, 🟡 počet fotek, ⬜ volný).
-- **Kdo je na fotce** – jména oddělená čárkou. Nahoře uvidíte přehled, kolikrát je kdo ve výběru, a pole *Hledat* najde fotky podle jména.
+- **Kdo je na fotce** – jména oddělená čárkou. Nahoře uvidíte přehled, kolikrát je kdo ve výběru, a pole *Hledat* najde fotky podle jména. **Kliknutím na jméno v přehledu** se ukážou jen stránky s fotkami této osoby (ostatní stránky v liště zešednou); dalším kliknutím nebo tlačítkem *✕ zrušit filtr osoby* filtr zrušíte. S *✅ Jen vybrané* uvidíte, na kterých stránkách už ta osoba ve výběru je.
 - **Popisek** – objeví se u vybrané fotky. Maximální délku hlídá šablona.
 
 **📤 Přidat fotky** – nahraje fotky z právě používaného zařízení (třeba z mobilu nebo jiného počítače) rovnou do složky s fotkami projektu na hlavním počítači. Fotky se hned zařadí podle data. Umí JPG a PNG; iPhone fotky ve formátu HEIC při nahrávání obvykle sám převede na JPG. Když už ve složce fotka se stejným názvem je, uloží se nová s číslem na konci – nic se nepřepíše.
