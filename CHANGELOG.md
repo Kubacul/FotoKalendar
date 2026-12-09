@@ -1,9 +1,11 @@
 # Změny
 
-## 1.9.0 – 2026-12-09
-- **📤 Přidat fotky:** fotky jde nahrát přímo z mobilu nebo jiného připojeného zařízení – uloží se do složky projektu na hlavním počítači a hned se zařadí podle data. Nic se nepřepíše (stejný název dostane číslo).
+## 1.9.1 – 2026-12-09
 - **Filtr podle osoby:** kliknutím na jméno v přehledu osob se ukážou jen stránky s fotkami, kde ta osoba je; ostatní stránky v liště zešednou.
 - **Tlačítko ↑ Nahoru:** po odscrollování dolů se vlevo dole objeví plovoucí tlačítko pro rychlý návrat nahoru.
+
+## 1.9.0 – 2026-12-09
+- **📤 Přidat fotky:** fotky jde nahrát přímo z mobilu nebo jiného připojeného zařízení – uloží se do složky projektu na hlavním počítači a hned se zařadí podle data. Nic se nepřepíše (stejný název dostane číslo).
 
 ## 1.8.0 – 2026-12-09
 - **✅ Jen vybrané:** finální přehled – u každé stránky jen vybraná fotka, takže je hned vidět, co bude na kterém týdnu/měsíci.
