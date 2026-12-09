@@ -25,6 +25,8 @@ jobs:
       - name: Kontrola verze a poznámky k vydání
         if: github.ref_type == 'tag'
         shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           import os, re
           tag = os.environ["GITHUB_REF_NAME"].lstrip("v")
@@ -32,9 +34,30 @@ jobs:
           ver = re.search(r'__version__ = "([^"]+)"', src).group(1)
           if ver != tag:
               raise SystemExit(f"Tag {tag} neodpovídá __version__ {ver} ve fotokalendar.py")
+          import json, urllib.request
+          vt = lambda v: tuple(int(x) for x in re.findall(r"\d+", v)[:3])
+          # předchozí zveřejněné vydání – do poznámek patří všechny změny od něj
+          prev = (0,)
+          try:
+              req = urllib.request.Request(f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/releases?per_page=50",
+                                           headers={"Authorization": "Bearer " + os.environ.get("GH_TOKEN", ""), "Accept": "application/vnd.github+json"})
+              rels = json.load(urllib.request.urlopen(req, timeout=20))
+              older = [vt(r["tag_name"]) for r in rels if not r.get("draft") and r.get("assets") and vt(r["tag_name"]) < vt(ver)]
+              prev = max(older) if older else (0,)
+          except Exception as e:
+              print("Předchozí vydání nezjištěno:", e)
           log = open("CHANGELOG.md", encoding="utf-8").read()
-          m = re.search(r"^## " + re.escape(ver) + r".*?$(.*?)(?=^## |\Z)", log, re.S | re.M)
-          notes = (m.group(1).strip() if m else "") or "Viz CHANGELOG.md"
+          parts = re.split(r"^## ", log, flags=re.M)[1:]
+          sec = []
+          for p in parts:
+              head, _, body = p.partition("\n")
+              v = vt(head.split()[0])
+              if prev < v <= vt(ver):
+                  sec.append((v, head.strip(), body.strip()))
+          if len(sec) <= 1:
+              notes = sec[0][2] if sec else "Viz CHANGELOG.md"
+          else:
+              notes = "\n\n".join(f"### {h}\n{b}" for _, h, b in sec)
           notes += "\n\n### Stažení\nV části **Assets** níže stáhněte **`FotoKalendar-windows.zip`** (ne *Source code*), rozbalte a spusťte `FotoKalendar.exe`. Návod: [docs/NAVOD.md](https://github.com/Kubacul/FotoKalendar/blob/main/docs/NAVOD.md)"
           open("notes.md", "w", encoding="utf-8").write(notes)
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
