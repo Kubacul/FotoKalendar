@@ -14,6 +14,8 @@
 ---
 
 ## 1. Spuštění
+Tento návod najdete i přímo v aplikaci pod tlačítkem **❓ Nápověda**.
+
 - **Windows (.exe):** spusťte `FotoKalendar.exe`.
 - **Ze zdrojových kódů:** spusťte `spustit.bat`, nebo v příkazovém řádku `python fotokalendar.py`.
 
@@ -22,7 +24,9 @@ Otevře se černé okno a po chvíli i prohlížeč s adresou `http://localhost:
 Když je port 8027 obsazený, aplikace si sama vezme další volný (8028, …). Přesnou adresu vždy vypíše v okně.
 
 ## 2. Práce na mobilu a sdílení
-Okno aplikace vypíše také adresu pro mobil, třeba `http://192.168.1.20:8027`.
+Nejjednodušší je tlačítko **📱 Připojit mobil** (vpravo nahoře). Ukáže adresu a **QR kód** – stačí ho naskenovat fotoaparátem mobilu. Zaškrtnutím *otevřít rovnou tento projekt* se mobil otevře přímo v rozpracovaném kalendáři.
+
+Adresu pro mobil vypíše také černé okno aplikace, třeba `http://192.168.1.20:8027`.
 1. Mobil musí být připojený ke **stejné Wi‑Fi** jako počítač.
 2. Adresu otevřete v prohlížeči na mobilu.
 3. Když se Windows při prvním spuštění zeptají na bránu firewall, povolte přístup pro **Soukromé sítě**.

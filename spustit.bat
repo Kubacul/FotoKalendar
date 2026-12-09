@@ -9,6 +9,6 @@ if not defined PY (
   pause
   exit /b
 )
-%PY% -c "import PIL" 2>nul || %PY% -m pip install --user pillow
+%PY% -c "import PIL, qrcode" 2>nul || %PY% -m pip install --user pillow qrcode
 %PY% fotokalendar.py
 pause

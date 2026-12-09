@@ -1,5 +1,9 @@
 # Změny
 
+## 1.3.0 – 2026-12-09
+- Tlačítko **📱 Připojit mobil**: adresa pro ostatní zařízení s **QR kódem**, volba „otevřít rovnou tento projekt“, rady při potížích. V režimu *Jen tento počítač* nabídne povolení sdílení.
+- **❓ Nápověda** přímo v aplikaci (návod a popis šablon), funguje i bez internetu.
+
 ## 1.2.0 – 2026-12-09
 - Nový režim **Jen tento počítač** (Nastavení aplikace na úvodní stránce, nebo spouštěč `FotoKalendar - jen tento pocitac.bat`): aplikace se neotevírá do sítě, takže Windows nežádají povolení brány firewall ani práva správce – vhodné pro služební počítače. Sdílení na mobil je v tomto režimu vypnuté.
 

@@ -44,6 +44,7 @@ jobs:
           pyinstaller --onefile --console --name FotoKalendar
           --add-data "app.html;."
           --add-data "sablony_cdsm.json;."
+          --add-data "docs;docs"
           fotokalendar.py
       - name: Balíček zip
         shell: pwsh

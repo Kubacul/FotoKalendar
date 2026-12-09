@@ -12,7 +12,7 @@ except ImportError:
     print("Chybí knihovna Pillow. Nainstaluj: py -m pip install pillow"); input("Enter pro konec"); sys.exit(1)
 Image.MAX_IMAGE_PIXELS = 400_000_000
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 FROZEN = getattr(sys, "frozen", False)
 # RES = přibalené soubory (app.html, katalog šablon); APP = složka pro data uživatele (projekty, vlastní šablony)
 RES = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -506,6 +506,20 @@ class H(http.server.BaseHTTPRequestHandler):
                 return self.send(200, f.read(), "text/html; charset=utf-8", {"Cache-Control": "no-store"})
         if parts[0] != "api":
             return self.send(404, {"error": "nenalezeno"})
+        if parts[1:] == ["network"]:
+            return self.send(200, {"local": LOCAL_ONLY, "port": SRV_PORT, "ips": lan_ips(), "qr": has_qr()})
+        if parts[1:] == ["qr"]:
+            png = qr_png(q.get("text", [""])[0])
+            if not png:
+                return self.send(404, {"error": "chybí knihovna qrcode"})
+            return self.send(200, png, "image/png")
+        if parts[1:2] == ["doc"]:
+            name = {"navod": "NAVOD.md", "sablony": "SABLONY.md"}.get(parts[2] if len(parts) > 2 else "navod")
+            path = os.path.join(RES, "docs", name or "")
+            if not name or not os.path.exists(path):
+                return self.send(404, {"error": "dokument nenalezen"})
+            with open(path, "rb") as f:
+                return self.send(200, f.read(), "text/markdown; charset=utf-8")
         if parts[1:] == ["version"]:
             return self.send(200, {"version": __version__, "local": LOCAL_ONLY})
         if parts[1:] == ["settings"]:
@@ -656,6 +670,37 @@ def open_folder(path):
     else:
         import subprocess; subprocess.Popen(["xdg-open", path])
 
+SRV_PORT = PORT
+
+def lan_ips():
+    """Všechny IPv4 adresy počítače v místní síti (bez 127.x a 169.254.x)."""
+    ips = []
+    first = lan_ip()
+    if first: ips.append(first)
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            ip = info[4][0]
+            if ip not in ips: ips.append(ip)
+    except Exception:
+        pass
+    return [ip for ip in ips if not ip.startswith(("127.", "169.254."))]
+
+def has_qr():
+    try:
+        import qrcode  # noqa: F401
+        return True
+    except Exception:
+        return False
+
+def qr_png(text):
+    try:
+        import qrcode
+    except Exception:
+        return None
+    img = qrcode.make(text, box_size=8, border=2)
+    buf = io.BytesIO(); img.save(buf, "PNG")
+    return buf.getvalue()
+
 def lan_ip():
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
@@ -670,7 +715,7 @@ if __name__ == "__main__":
     srv = None
     for port in range(PORT, PORT + 20):
         try:
-            srv = http.server.ThreadingHTTPServer(("127.0.0.1" if LOCAL_ONLY else "0.0.0.0", port), H); PORT = port; break
+            srv = http.server.ThreadingHTTPServer(("127.0.0.1" if LOCAL_ONLY else "0.0.0.0", port), H); PORT = port; SRV_PORT = port; break
         except OSError:
             continue
     if not srv:

@@ -48,6 +48,9 @@ section h2{font-size:15px;margin:0 0 8px;display:flex;gap:10px;align-items:basel
 #toast{position:fixed;right:14px;bottom:14px;z-index:30;background:#fff;border-radius:10px;box-shadow:0 4px 18px #0003;padding:12px 14px;width:min(340px,92vw);font-size:13px}
 #toast .bar{height:8px;background:#e5e5e5;border-radius:4px;overflow:hidden;margin:8px 0}#toast .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
 #upd{background:#e8f1ff;border-bottom:1px solid #b9d0f5;padding:8px 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.doc{max-width:860px;font-size:14px;line-height:1.55}.doc h1{font-size:22px}.doc h2{font-size:18px;margin-top:22px;border-bottom:1px solid #eee;padding-bottom:4px}.doc h3{font-size:15px}
+.doc table{border-collapse:collapse;margin:8px 0}.doc td,.doc th{border:1px solid #ddd;padding:4px 8px;text-align:left;vertical-align:top}.doc code{background:#f1f1f1;padding:0 4px;border-radius:3px}.doc pre{background:#f6f6f6;padding:8px;border-radius:6px;overflow:auto}
+.qrbox{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}.qrbox img{width:220px;height:220px;image-rendering:pixelated;border:1px solid #eee;border-radius:8px}
 @media (max-width:700px){header{position:static}main{padding:8px}.card{width:calc(50% - 5px)}.ph{height:150px}}
 </style></head><body>
 <div id="upd" class="hidden"></div><div id="root"></div><div id="toast" class="hidden"></div>
@@ -62,13 +65,13 @@ const groups=ts=>{const m=new Map();for(const t of ts){const g=t.group||'Vlastn�
 const KEYS=['sel','who','cap','move','out','date','crop','fill'];
 let P=null,S=null,LAST=null,VER=-1,F={q:'',open:false,out:false},CNT={},POLL=null;
 
-function route(){clearInterval(POLL);const h=location.hash;if(h.startsWith('#p/'))openProject(decodeURIComponent(h.slice(3)));else home()}
+function route(){clearInterval(POLL);document.querySelectorAll('body>.modal:not(#zoom)').forEach(m=>m.remove());const h=location.hash;if(h.startsWith('#p/'))openProject(decodeURIComponent(h.slice(3)));else if(h.startsWith('#help'))help(h.slice(6)||'navod');else home()}
 window.onhashchange=route;
 
 /* ---------- domů ---------- */
 async function home(){
  const [ps,ts]=await Promise.all([api('api/projects'),api('api/templates')]);
- $('#root').innerHTML=`<header><h1>FotoKalendář <small>výběr a příprava fotek do kalendářů</small></h1></header><main>
+ $('#root').innerHTML=`<header><h1>FotoKalendář <small>výběr a příprava fotek do kalendářů</small><span style="flex:1"></span><button onclick="connectDlg()">📱 Připojit mobil</button><button onclick="location.hash='#help'">❓ Nápověda</button></h1></header><main>
  <section><h2>Projekty</h2><div class="plist">${ps.map(p=>`<div class="pr"><div><b><a href="#p/${encodeURIComponent(p.id)}">${esc(p.name)}</a></b><div class="m">${p.year} · ${esc(p.template)} · vybráno ${p.selected}<br>${esc(p.source)}</div></div><button onclick="location.hash='#p/${encodeURIComponent(p.id)}'">Otevřít</button></div>`).join('')||'<div class="m">Zatím žádný projekt.</div>'}</div>
  <div class="btns" style="margin-top:10px"><button class="pri" id="newP">+ Nový projekt</button><button id="newT">+ Nová šablona</button></div></section>
  <section><h2>Šablony</h2>${groups(ts).map(([g,l])=>`<details ${g=='Vlastní šablony'?'open':''}><summary style="cursor:pointer;font-weight:600;margin:6px 0">${esc(g)} (${l.length})</summary>${l.map(t=>`<div class="m" style="margin:4px 0 4px 14px"><b style="color:#222">${esc(t.name)}</b> – ${TYP[t.type]}, ${t.count} stran, fotka ${t.slot.w_mm}×${t.slot.h_mm} mm (${t.slot.w_px}×${t.slot.h_px} px)${t.title?`, titulka ${t.title.w_mm}×${t.title.h_mm} mm (${t.title.w_px}×${t.title.h_px} px)`:', bez titulky'}${t.caption_max?`, popisek max ${t.caption_max} znaků`:''}${t.note?` <i>(${esc(t.note)})</i>`:''} <a href="#" data-edit="${esc(t.id)}">${t.source=='cdsm'?'kopírovat a upravit':'upravit'}</a></div>`).join('')}</details>`).join('')}</section>
@@ -172,7 +175,7 @@ function build(){
  <div class="legend"><span><b style="background:var(--ok)"></b>vybráno</span><span><b style="background:var(--warn)"></b>jsou kandidáti</span><span><b style="background:var(--bad)"></b>nic</span><span id="stats"></span></div>
  <div id="people"></div>
  <div class="tools"><input id="q" placeholder="Hledat osobu / soubor…" style="width:180px"><button id="fOpen">Jen nevybrané</button><button id="fOut">Zobrazit vyřazené</button>
- <button id="bScan">↻ Načíst složku znovu</button><button id="bSet">⚙ Nastavení</button><button id="bExp" class="pri">⬇ Export do tisku</button><span id="sync"></span></div></header><main id="main"></main>`;
+ <button id="bScan">↻ Načíst složku znovu</button><button id="bSet">⚙ Nastavení</button><button id="bExp" class="pri">⬇ Export do tisku</button><button onclick="connectDlg()">📱 Připojit mobil</button><button onclick="location.hash='#help'">❓ Nápověda</button><span id="sync"></span></div></header><main id="main"></main>`;
  $('#q').oninput=e=>{F.q=e.target.value;render()};
  $('#fOpen').onclick=e=>{F.open=!F.open;e.target.classList.toggle('on',F.open);render()};
  $('#fOut').onclick=e=>{F.out=!F.out;e.target.classList.toggle('on',F.out);render()};
@@ -340,6 +343,60 @@ function cropEditor(i,sid){
  $('#cNo',m).onclick=()=>m.remove();
  $('#cOk',m).onclick=()=>{S.crop[i.f]=S.crop[i.f]||{};S.crop[i.f][k]=c.map(v=>Math.round(v*1e5)/1e5);S.fill=S.fill||{};if(fill=='blur')delete S.fill[i.f];else S.fill[i.f]=fill;save();m.remove();const y=scrollY;render();scrollTo(0,y)};
 }
+
+/* ---------- připojení mobilu ---------- */
+async function connectDlg(){
+ let n;try{n=await api('api/network')}catch(e){return alert(e.message)}
+ const onMobile=!['localhost','127.0.0.1'].includes(location.hostname);
+ if(n.local){const m=modal(`<h2 style="margin-top:0">📱 Připojit mobil</h2><div style="font-size:14px;max-width:560px">
+  <p>Aplikace teď běží v režimu <b>Jen tento počítač</b>, takže se k ní z mobilu připojit nedá.</p>
+  <p>Chcete-li povolit připojení ostatních zařízení v domácí síti:</p>
+  <ol><li>Klikněte na <b>Povolit připojení z mobilu</b>.</li><li>Zavřete černé okno aplikace a spusťte FotoKalendář znovu (ne přes spouštěč „jen tento počítač“).</li>
+  <li>Pokud se Windows zeptají na bránu firewall, povolte <b>Soukromé sítě</b> (na služebním počítači to může vyžadovat práva správce).</li><li>Pak znovu otevřete toto okno – ukáže QR kód.</li></ol>
+  <div class="btns"><button class="pri" id="cEn">Povolit připojení z mobilu</button><button id="cX">Zavřít</button></div><div id="cMsg" class="m"></div></div>`);
+  $('#cX',m).onclick=()=>m.remove();$('#cEn',m).onclick=async()=>{await post('api/settings',{jen_tento_pc:false});$('#cMsg',m).textContent='Uloženo. Teď aplikaci restartujte.'};return}
+ if(!n.ips.length)return alert('Počítač není připojený k žádné místní síti.');
+ const path=P&&location.hash.startsWith('#p/')?location.hash:'';
+ const m=modal(`<h2 style="margin-top:0">📱 Připojit mobil nebo jiný počítač</h2><div style="font-size:14px;max-width:640px">
+  <div class="qrbox"><div>${n.qr?`<img id="cQr" alt="QR kód">`:`<div class="m" style="width:220px">QR kód není k dispozici (chybí knihovna <code>qrcode</code>). Adresu opište ručně.</div>`}</div>
+  <div style="flex:1;min-width:240px"><ol style="padding-left:18px;margin-top:0"><li>Připojte mobil ke <b>stejné Wi‑Fi</b> jako tento počítač.</li><li>Naskenujte QR kód fotoaparátem mobilu,<br>nebo do prohlížeče napište adresu:</li></ol>
+  <div id="cUrl" style="font-size:18px;font-weight:600;word-break:break-all;margin:6px 0 6px 18px"></div>
+  ${n.ips.length>1?`<div style="margin-left:18px" class="m">Nefunguje? Zkuste jinou adresu: <select id="cIp">${n.ips.map(i=>`<option>${i}</option>`).join('')}</select></div>`:''}
+  <label style="display:block;margin:10px 0 0 18px"><input type="checkbox" id="cP" ${path?'checked':''} ${path?'':'disabled'}> otevřít rovnou tento projekt</label></div></div>
+  <details style="margin-top:12px"><summary style="cursor:pointer">Nejde to připojit?</summary><ul class="m">
+  <li>Mobil nesmí být na mobilních datech ani na síti „pro hosty“.</li>
+  <li>Ve Windows povolte FotoKalendář v bráně firewall pro <b>soukromé sítě</b> (dialog se objeví při prvním spuštění).</li>
+  <li>Počítač musí zůstat zapnutý a černé okno aplikace otevřené.</li>
+  <li>Na služebním počítači bez práv správce sdílení obvykle nepůjde – použijte režim <i>Jen tento počítač</i>.</li></ul></details>
+  ${onMobile?'<p class="m">Tohle okno máte otevřené na mobilu – QR kód je určený pro další zařízení.</p>':''}
+  <div class="btns" style="margin-top:10px"><button id="cCopy">Kopírovat adresu</button><button id="cX">Zavřít</button></div></div>`);
+ const upd=()=>{const ip=$('#cIp',m)?.value||n.ips[0];const url=`http://${ip}:${n.port}/${$('#cP',m).checked?path:''}`;$('#cUrl',m).textContent=url;const q=$('#cQr',m);if(q)q.src='api/qr?text='+encodeURIComponent(url);return url};
+ upd();if($('#cIp',m))$('#cIp',m).onchange=upd;$('#cP',m).onchange=upd;$('#cX',m).onclick=()=>m.remove();
+ $('#cCopy',m).onclick=()=>{const u=upd();try{navigator.clipboard.writeText(u).then(()=>$('#cCopy',m).textContent='Zkopírováno ✓').catch(()=>prompt('Adresa:',u))}catch(e){prompt('Adresa:',u)}};
+}
+
+/* ---------- nápověda ---------- */
+function md(src){
+ const inl=t=>esc(t).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\s][^*]*)\*/g,'$1<i>$2</i>')
+  .replace(/\[([^\]]+)\]\(([^)]+)\)/g,(x,t,u)=>u.endsWith('.md')||u.startsWith('#')?`<a href="${u.includes('SABLONY')?'#help/sablony':u.includes('NAVOD')?'#help/navod':u.startsWith('#')?'javascript:void(0)" data-anchor="'+u.slice(1):'#help'}">${t}</a>`:`<a href="${u}" target="_blank">${t}</a>`);
+ const L=src.replace(/\r/g,'').split('\n');let out='',i=0;const slug=t=>t.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu,'').trim().replace(/\s+/g,'-');
+ while(i<L.length){let l=L[i];
+  if(l.startsWith('```')){let c='';i++;while(i<L.length&&!L[i].startsWith('```'))c+=L[i++]+'\n';i++;out+=`<pre>${esc(c)}</pre>`;continue}
+  let mm=l.match(/^(#{1,4})\s+(.*)/);if(mm){const t=mm[2];out+=`<h${mm[1].length} id="${slug(t)}">${inl(t)}</h${mm[1].length}>`;i++;continue}
+  if(/^---+\s*$/.test(l)){out+='<hr>';i++;continue}
+  if(l.startsWith('|')){const rows=[];while(i<L.length&&L[i].startsWith('|'))rows.push(L[i++]);const cells=r=>r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+   out+='<table>'+rows.filter(r=>!/^\|[\s:|-]+\|$/.test(r)).map((r,k)=>'<tr>'+cells(r).map(c=>k==0?`<th>${inl(c)}</th>`:`<td>${inl(c)}</td>`).join('')+'</tr>').join('')+'</table>';continue}
+  if(/^\s*([-*]|\d+\.)\s/.test(l)){const ol=/^\s*\d+\./.test(l);let items='';while(i<L.length&&/^\s*([-*]|\d+\.)\s/.test(L[i])){let t=L[i].replace(/^\s*([-*]|\d+\.)\s/,'');i++;while(i<L.length&&/^\s{2,}\S/.test(L[i])&&!/^\s*([-*]|\d+\.)\s/.test(L[i]))t+=' '+L[i++].trim();items+=`<li>${inl(t)}</li>`}
+   out+=ol?`<ol>${items}</ol>`:`<ul>${items}</ul>`;continue}
+  if(!l.trim()){i++;continue}
+  let p=l;i++;while(i<L.length&&L[i].trim()&&!/^(#|\||```|\s*([-*]|\d+\.)\s)/.test(L[i]))p+=' '+L[i++];out+=`<p>${inl(p)}</p>`}
+ return out}
+async function help(which){
+ $('#root').innerHTML=`<header><h1><a href="#" style="text-decoration:none">◀</a> Nápověda<span style="flex:1"></span><button id="hN" ${which=='navod'?'class="on"':''}>Návod</button><button id="hS" ${which=='sablony'?'class="on"':''}>Šablony</button></h1></header><main><section class="doc" id="doc">Načítám…</section></main>`;
+ $('#hN').onclick=()=>location.hash='#help/navod';$('#hS').onclick=()=>location.hash='#help/sablony';
+ try{const r=await fetch('api/doc/'+which);if(!r.ok)throw 0;$('#doc').innerHTML=md(await r.text());
+  $('#doc').querySelectorAll('[data-anchor]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.anchor);t&&t.scrollIntoView({behavior:'smooth'})})}
+ catch(e){$('#doc').innerHTML='Dokumentaci se nepodařilo načíst. Najdete ji také na <a href="https://github.com/Kubacul/FotoKalendar/blob/main/docs/NAVOD.md" target="_blank">GitHubu</a>.'}}
 
 /* ---------- export ---------- */
 let EXPT=null;
