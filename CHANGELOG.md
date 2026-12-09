@@ -1,5 +1,9 @@
 # Změny
 
+## 1.6.0 – 2026-12-09
+- **Sbalitelné sekce:** každý týden/měsíc, titulní strana i Nezařazené (a jejich měsíční skupiny) jdou kliknutím na nadpis sbalit a rozbalit; tlačítka *Sbalit vše / Rozbalit vše*. Program si stav pamatuje.
+- **Řazení přímo na hlavní obrazovce:** přepínač *Řadit: do stránek / po měsících / netřídit* nad seznamem (už ne jen v Nastavení).
+
 ## 1.5.0 – 2026-12-09
 - **Úprava data přímo v programu:** u každé fotky tlačítko *📅 Datum* (kalendář pro výběr data, zdroj data, vrácení původního). Fotky bez data mají výrazný štítek *⚠ chybí datum – doplnit*, odhadnutá data (z názvu souboru) jsou označená.
 

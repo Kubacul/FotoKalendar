@@ -71,6 +71,7 @@ Den a měsíc z fotky se přenesou do roku kalendáře. Fotka z 19. 3. 2026 tedy
 U týdenních kalendářů je první stránka týden, ve kterém je 1. ledna. U roku 2027 je to týden 28. 12. 2026 – 3. 1. 2027.
 
 ### Režimy řazení
+Režim přepnete kdykoli přepínačem **Řadit:** nad seznamem fotek (nebo v ⚙ Nastavení):
 - **Podle data rovnou do stránek** – fotky se samy rozřadí do týdnů, čtrnáctidenních období nebo měsíců.
 - **Podle měsíců** – nic se nepřiřazuje, v Nezařazených jsou fotky seskupené podle měsíce pořízení. Vhodné, když chcete vybírat ručně.
 - **Netřídit** – všechno je v Nezařazených.
@@ -95,6 +96,8 @@ U každé fotky jsou tyto ovládací prvky:
 - **Popisek** – objeví se u vybrané fotky. Maximální délku hlídá šablona.
 
 Tlačítko **Jen nevybrané** skryje hotové stránky.
+
+**Sbalování:** kliknutím na nadpis týdne, měsíce, titulní strany nebo Nezařazených sekci sbalíte (▸) a rozbalíte (▾). V Nezařazených jdou sbalit i jednotlivé měsíce. Tlačítka **⊟ Sbalit vše** a **⊞ Rozbalit vše** působí na celý projekt. Program si sbalené sekce pamatuje; kliknutí na políčko v mřížce nahoře sekci samo rozbalí.
 
 ## 6. Ořez
 Ořez nemění originál, ukládá se jen rámeček. Při exportu se fotky oříznou podle něj. Fotky bez ručního ořezu se oříznou automatickým návrhem.
