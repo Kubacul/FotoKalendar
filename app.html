@@ -45,7 +45,7 @@ section h2{font-size:15px;margin:0 0 8px;display:flex;gap:10px;align-items:basel
 #cropRect{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px #0008;cursor:move}
 #cropRect .h{position:absolute;width:18px;height:18px;background:#fff;border:2px solid var(--acc);border-radius:50%}
 #cropRect .g{position:absolute;inset:0;background:linear-gradient(#fff6,#fff6) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 66.66% 0/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff6,#fff6) 0 66.66%/100% 1px no-repeat;pointer-events:none}
-#toTop{position:fixed;left:14px;bottom:14px;z-index:29;width:44px;height:44px;border-radius:50%;border:none;background:var(--acc);color:#fff;font-size:22px;line-height:44px;padding:0;box-shadow:0 3px 10px #0004;opacity:.88}#toTop:hover{opacity:1}
+#toTop{position:fixed;left:14px;bottom:14px;z-index:15;width:44px;height:44px;border-radius:50%;border:none;background:var(--acc);color:#fff;font-size:22px;line-height:44px;padding:0;box-shadow:0 3px 10px #0004;opacity:.88}#toTop:hover{opacity:1}
 #toast{position:fixed;right:14px;bottom:14px;z-index:30;background:#fff;border-radius:10px;box-shadow:0 4px 18px #0003;padding:12px 14px;width:min(340px,92vw);font-size:13px}
 #toast .bar{height:8px;background:#e5e5e5;border-radius:4px;overflow:hidden;margin:8px 0}#toast .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
 #upd{background:#e8f1ff;border-bottom:1px solid #b9d0f5;padding:8px 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -60,6 +60,12 @@ button.mini{font-size:11px;padding:1px 6px}
  header.proj #grid{position:sticky;top:0;z-index:6;background:#fff;margin:0;padding:6px 10px;border-bottom:1px solid #ddd;box-shadow:0 2px 4px #0001;grid-template-columns:repeat(auto-fill,minmax(29px,1fr));gap:2px}
  header.proj .cell{font-size:10px;padding:3px 0}}
 .fin .card{outline:2px solid var(--ok)}
+.colbox{display:inline-flex;flex-direction:column;gap:4px;vertical-align:top;background:#f3f8f1;border:2px solid var(--ok);border-radius:8px;padding:6px;font-size:12px}
+.colbox canvas{display:block;box-shadow:0 1px 3px #0003}
+#colLay button{min-width:44px}#colLay button.on{background:#222;color:#fff}
+#colStrip{display:flex;gap:6px;flex-wrap:wrap;max-height:170px;overflow:auto;margin-top:6px}
+#colStrip img{height:74px;border-radius:4px;cursor:pointer;border:3px solid transparent}#colStrip img.in{border-color:var(--ok)}
+#colCv{touch-action:none;cursor:grab;box-shadow:0 1px 5px #0004;max-width:100%}
 #people .pp{cursor:pointer;border-radius:8px;padding:0 4px}#people .pp:hover{background:#eef3fb}#people .pp.on{background:var(--acc);color:#fff}#people .pp.on b{color:#fff}
 .cell.dim{opacity:.22}
 </style></head><body>
@@ -72,7 +78,7 @@ const api=async(u,o)=>{const r=await fetch(u,o&&o.body?{method:'POST',headers:{'
 const post=(u,b)=>api(u,{body:b??{}});
 const TYP={weekly:'týdenní',biweekly:'čtrnáctidenní',monthly:'měsíční',bimonthly:'dvouměsíční',free:'volné strany'};
 const groups=ts=>{const m=new Map();for(const t of ts){const g=t.group||'Vlastní šablony';if(!m.has(g))m.set(g,[]);m.get(g).push(t)}return[...m]};
-const KEYS=['sel','who','cap','move','out','date','crop','fill'];
+const KEYS=['sel','who','cap','move','out','date','crop','fill','col'];
 let P=null,S=null,LAST=null,VER=-1,F={q:'',who:'',open:false,sel:false,out:false},CNT={},POLL=null;
 
 function route(){clearInterval(POLL);document.querySelectorAll('body>.modal:not(#zoom)').forEach(m=>m.remove());const h=location.hash;if(h.startsWith('#p/'))openProject(decodeURIComponent(h.slice(3)));else if(h.startsWith('#help'))help(h.slice(6)||'navod');else home()}
@@ -214,6 +220,77 @@ async function uploadFiles(fs){
  t.innerHTML='<b>Načítám složku…</b>';try{const y=scrollY;load(await post(`api/p/${P.id}/scan`));scrollTo(0,y)}catch(e){}
  t.innerHTML=`<b style="color:${bad.length?'#c62828':'#2e7d32'}">${bad.length?'⚠':'✅'} Nahráno ${fotek(ok)}</b>${bad.length?`<div class="m" style="margin:6px 0">${bad.map(esc).join('<br>')}</div>`:'<div class="m" style="margin:6px 0">Fotky jsou ve složce projektu a zařadily se podle data.</div>'}<div class="btns"><button id="tClose">Zavřít</button></div>`;
  $('#tClose',t).onclick=()=>t.classList.add('hidden')}
+/* ---------- koláž ---------- */
+const LAY={'2v':['▥ 2 vedle sebe',[[0,0,.5,1],[.5,0,.5,1]]],'2h':['▤ 2 pod sebou',[[0,0,1,.5],[0,.5,1,.5]]],
+ '3l':['◧ 1 velká + 2',[[0,0,.6,1],[.6,0,.4,.5],[.6,.5,.4,.5]]],'3t':['⬒ 1 nahoře + 2',[[0,0,1,.6],[0,.6,.5,.4],[.5,.6,.5,.4]]],
+ '3c':['⫼ 3 vedle sebe',[[0,0,1/3,1],[1/3,0,1/3,1],[2/3,0,1/3,1]]],'4q':['⊞ 4 (2×2)',[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]]]};
+function colRects(l,W,H,g){const gp=g*Math.min(W,H);return LAY[l][1].map(r=>{let x0=r[0]*W,y0=r[1]*H,x1=(r[0]+r[2])*W,y1=(r[1]+r[3])*H;
+ if(r[0]>0.001)x0+=gp/2;if(r[0]+r[2]<0.999)x1-=gp/2;if(r[1]>0.001)y0+=gp/2;if(r[1]+r[3]<0.999)y1-=gp/2;return[x0,y0,x1-x0,y1-y0]})}
+function colSrc(img,cell,rc){const iw=img.naturalWidth,ih=img.naturalHeight,sc=Math.max(rc[2]/iw,rc[3]/ih)*(cell.z||1),w=rc[2]/sc,h=rc[3]/sc;
+ return[(iw-w)*(cell.x??.5),(ih-h)*(cell.y??.35),w,h,sc]}
+function colDraw(cv,col,imgs,W,act){const R=W/cv.width;const x=cv.getContext('2d');x.fillStyle=col.c||'#ffffff';x.fillRect(0,0,cv.width,cv.height);
+ colRects(col.l,cv.width,cv.height,col.g||0).forEach((rc,k)=>{const cell=col.cells[k],img=cell&&imgs[cell.f];
+  if(img&&img.naturalWidth){const s=colSrc(img,cell,rc);x.drawImage(img,s[0],s[1],s[2],s[3],rc[0],rc[1],rc[2],rc[3])}
+  else{x.fillStyle='#e4e4e4';x.fillRect(...rc);x.fillStyle='#888';x.font=`${Math.max(11,cv.width/28)}px sans-serif`;x.textAlign='center';x.fillText(k+1+'. fotka',rc[0]+rc[2]/2,rc[1]+rc[3]/2)}
+  if(act===k){x.strokeStyle='#1f5fbf';x.lineWidth=Math.max(3,cv.width/150);x.strokeRect(rc[0]+2,rc[1]+2,rc[2]-4,rc[3]-4)}})}
+const imgUrl=(f,k)=>`api/p/${encodeURIComponent(P.id)}/${k}/${f.split('/').map(encodeURIComponent).join('/')}`;
+function colImgs(col,kind,cb){const imgs={};let n=0;const fs=[...new Set(col.cells.filter(Boolean).map(c=>c.f))];if(!fs.length)cb(imgs);
+ fs.forEach(f=>{const im=new Image();im.onload=im.onerror=()=>{if(++n==fs.length)cb(imgs)};im.src=imgUrl(f,kind);imgs[f]=im});return imgs}
+function colPreview(id,w){const col=S.col[id];const R=ratio(id);const box=document.createElement('div');box.className='colbox';
+ const cv=document.createElement('canvas');cv.width=w*2;cv.height=Math.round(w*2/R);cv.style.width=w+'px';cv.style.height=(w/R)+'px';
+ colImgs(col,'thumb',imgs=>colDraw(cv,col,imgs));box.appendChild(cv);
+ const b=document.createElement('div');b.className='btns';b.innerHTML=`<b style="align-self:center">🧩 Koláž · ${fotek(col.cells.filter(Boolean).length)}</b>`;
+ const e=document.createElement('button');e.textContent='Upravit';e.onclick=()=>collageDlg(id);b.appendChild(e);box.appendChild(b);
+ if(S.sel[id]&&T().caption_max!==0){const c=document.createElement('input');c.className='cap';if(T().caption_max)c.maxLength=T().caption_max;c.placeholder='Popisek';c.value=S.cap[S.sel[id]]||'';
+  c.onchange=()=>{const v=c.value.trim();if(v)S.cap[S.sel[id]]=v;else delete S.cap[S.sel[id]];save()};box.appendChild(c)}
+ return box}
+function collageDlg(id){
+ const R=ratio(id),t=tgt(id);const old=S.col[id];
+ let col=old?clone(old):{l:'2v',g:0.015,c:'#ffffff',cells:[]};
+ const pool=P.items.filter(i=>!S.out[i.f]&&(wk(i)==id||(old&&old.cells.some(c=>c&&c.f==i.f))));
+ if(!old){const first=S.sel[id]?[S.sel[id]]:[];const rest=pool.map(i=>i.f).filter(f=>!first.includes(f));col.cells=[...first,...rest].slice(0,2).map(f=>({f,x:.5,y:.35,z:1}))}
+ let act=0;
+ const m=modal(`<h2 style="margin:0 0 8px">🧩 Koláž – ${esc(slotName(id))} <small style="font-weight:400;color:#777">${t.w_mm}×${t.h_mm} mm</small></h2>
+ <div class="btns" id="colLay">${Object.entries(LAY).map(([k,v])=>`<button data-l="${k}">${v[0]}</button>`).join('')}</div>
+ <div class="btns" style="align-items:center;font-size:12px">Mezery <select id="colG"><option value="0">bez mezer</option><option value="0.015">tenké</option><option value="0.035">širší</option></select>
+  barva <input type="color" id="colC" value="${esc(col.c||'#ffffff')}">
+  <span style="flex:1"></span>Přiblížení vybraného políčka <input type="range" id="colZ" min="1" max="3" step="0.05" style="width:130px"></div>
+ <canvas id="colCv"></canvas>
+ <div class="m" style="font-size:12px;margin-top:4px">Klikni do políčka koláže a pak na fotku dole – vloží se do něj. Tažením fotku v políčku posuneš, posuvníkem přiblížíš. Fotky z jiných týdnů sem nejdřív přesuň přes „Přesunout do…“.</div>
+ <div id="colStrip"></div>
+ <div class="btns" style="margin-top:8px;align-items:center"><span id="colInfo" class="m" style="font-size:12px"></span><span style="flex:1"></span>${old?'<button id="colDel" class="x">Zrušit koláž</button>':''}<button id="colNo">Storno</button><button class="pri" id="colOk">Uložit koláž</button></div>`);
+ m.querySelector('.box').style.maxWidth='min(760px,96vw)';
+ const cv=$('#colCv',m);const CW=Math.max(220,Math.min(700,innerWidth*0.88,(innerHeight-330)*R));cv.width=1000;cv.height=Math.round(1000/R);cv.style.width=CW+'px';cv.style.height=(CW/R)+'px';
+ const imgs={};const getImg=f=>{if(!imgs[f]){imgs[f]=new Image();imgs[f].onload=draw;imgs[f].src=imgUrl(f,'preview')}return imgs[f]};
+ const n=()=>LAY[col.l][1].length;
+ function draw(){col.cells.length=Math.min(col.cells.length,n());col.cells.forEach(c=>c&&getImg(c.f));colDraw(cv,col,imgs,1000,act);
+  m.querySelectorAll('#colLay button').forEach(b=>b.classList.toggle('on',b.dataset.l==col.l));
+  const cell=col.cells[act];$('#colZ',m).value=cell?cell.z||1:1;$('#colZ',m).disabled=!cell;
+  $('#colStrip',m).querySelectorAll('img').forEach(im=>im.classList.toggle('in',col.cells.some(c=>c&&c.f==im.dataset.f)));
+  const filled=col.cells.filter(Boolean).length;
+  // rozlišení: nejmenší políčko vůči tiskovým px
+  let low='';colRects(col.l,t.w_px,t.h_px,col.g).forEach((rc,k)=>{const c=col.cells[k],it=c&&P.byF[c.f];if(it){const s=Math.max(rc[2]/it.w,rc[3]/it.h)*(c.z||1);if(s>1.25)low=' · <b style="color:#c62828">některá fotka bude v tisku rozmazaná (malé rozlišení / velké přiblížení)</b>'}});
+  $('#colInfo',m).innerHTML=`${filled} z ${n()} políček vyplněno${low}`}
+ $('#colStrip',m).innerHTML=pool.map(i=>`<img data-f="${esc(i.f)}" title="${esc(i.f)}" loading="lazy">`).join('')||'<span class="m">V tomto týdnu nejsou žádné fotky.</span>';
+ $('#colStrip',m).querySelectorAll('img').forEach(im=>{im.src=imgUrl(im.dataset.f,'thumb');im.onclick=()=>{col.cells[act]={f:im.dataset.f,x:.5,y:.35,z:1};
+  for(let k=0;k<n();k++){const j=(act+1+k)%n();if(!col.cells[j]){act=j;break}}draw()}});
+ m.querySelectorAll('#colLay button').forEach(b=>b.onclick=()=>{col.l=b.dataset.l;if(act>=n())act=0;draw()});
+ $('#colG',m).value=String(col.g||0);$('#colG',m).onchange=e=>{col.g=+e.target.value;draw()};
+ $('#colC',m).oninput=e=>{col.c=e.target.value;draw()};
+ $('#colZ',m).oninput=e=>{const c=col.cells[act];if(c){c.z=+e.target.value;draw()}};
+ const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height]};
+ let drag=null;
+ cv.onpointerdown=e=>{const [px,py]=pos(e);const rs=colRects(col.l,cv.width,cv.height,col.g);const k=rs.findIndex(r=>px>=r[0]&&px<=r[0]+r[2]&&py>=r[1]&&py<=r[1]+r[3]);if(k<0)return;
+  act=k;draw();const c=col.cells[k];if(c&&imgs[c.f]&&imgs[c.f].naturalWidth){drag={k,px,py,x:c.x??.5,y:c.y??.35,rc:rs[k]};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'}};
+ cv.onpointermove=e=>{if(!drag)return;const [px,py]=pos(e);const c=col.cells[drag.k],img=imgs[c.f];const s=colSrc(img,c,drag.rc);
+  const fx=img.naturalWidth-s[2],fy=img.naturalHeight-s[3];
+  if(fx>0)c.x=Math.min(1,Math.max(0,drag.x-(px-drag.px)/s[4]/fx));if(fy>0)c.y=Math.min(1,Math.max(0,drag.y-(py-drag.py)/s[4]/fy));draw()};
+ cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.style.cursor='grab'};
+ $('#colNo',m).onclick=()=>m.remove();
+ if(old)$('#colDel',m).onclick=()=>{if(!confirm('Zrušit koláž? Na stránce zůstane jen první fotka.'))return;delete S.col[id];save();m.remove();render()};
+ $('#colOk',m).onclick=()=>{const cells=col.cells.slice(0,n());if(cells.length<n()||cells.some(c=>!c))return alert('Vyplň všechna políčka koláže, nebo zvol rozložení s menším počtem fotek.');
+  col.cells=cells;S.col[id]=col;S.sel[id]=cells[0].f;save();m.remove();render()};
+ draw()}
 function stt(id){if(chosen(id))return '✅ vybráno';const n=CNT[id]||0;return n?'🟡 '+n+(n==1?' fotka':n<5?' fotky':' fotek'):'⬜ volný'}
 function render(){
  CNT={};for(const i of P.items)if(!S.out[i.f]){const w=wk(i);CNT[w]=(CNT[w]||0)+1}
@@ -255,14 +332,16 @@ function render(){
   if(F.open&&chosen(id))continue;if((q||F.who)&&!F.sel&&!ps.length)continue;
   if(F.sel){const s=document.createElement('section');s.id='s-'+id;s.className='fin';const sl=P.slots.find(x=>x.id==id);const f=S.sel[id];
    s.innerHTML=`<h2>${esc(id=='T'?'Titulní strana':sl.label)} <small>${sl&&sl.sub?esc(sl.sub):''}</small>${f?'':'<span class="st" style="background:var(--bad)">nevybráno</span>'}</h2>`;
-   if(F.who&&!(f&&hasWho(P.byF[f]||{f})))continue;
+   if(F.who&&!(f&&hasWho(P.byF[f]||{f}))&&!((S.col||{})[id]&&S.col[id].cells.some(c=>hasWho({f:c.f}))))continue;
+   if((S.col||{})[id]){const cs=document.createElement('div');cs.className='cards';cs.appendChild(colPreview(id,280));s.appendChild(cs);m.appendChild(s);continue}
    if(f&&P.byF[f]){const cs=document.createElement('div');cs.className='cards';cs.appendChild(card(P.byF[f]));s.appendChild(cs)}
    m.appendChild(s);continue}
   const s=document.createElement('section');s.id='s-'+id;const st=chosen(id)?['vybráno','var(--ok)']:(ps.length?['vybrat','var(--warn)']:['nic nemáme','var(--bad)']);
   const sl=P.slots.find(x=>x.id==id);const t=tgt(id);
-  s.appendChild(mkHead('h2',id,`${esc(id=='T'?'Titulní strana':sl.label)} <small>${sl&&sl.sub?esc(sl.sub)+' · ':''}fotka ${t.w_mm}×${t.h_mm} mm, min. ${t.w_px}×${t.h_px} px</small><span class="st" style="background:${st[1]}">${st[0]}</span><small>${fotek(ps.length)}</small>${!chosen(id)&&ps.length?`<button class="mini" data-pick="${id}" title="Vybrat nejlepší fotku automaticky">✨ vybrat</button>`:''}${nOut&&!F.out?`<small>(${nOut} vyřazeno)</small>`:''}`));
+  s.appendChild(mkHead('h2',id,`${esc(id=='T'?'Titulní strana':sl.label)} <small>${sl&&sl.sub?esc(sl.sub)+' · ':''}fotka ${t.w_mm}×${t.h_mm} mm, min. ${t.w_px}×${t.h_px} px</small><span class="st" style="background:${st[1]}">${st[0]}</span><small>${fotek(ps.length)}</small>${!chosen(id)&&ps.length?`<button class="mini" data-pick="${id}" title="Vybrat nejlepší fotku automaticky">✨ vybrat</button>`:''}${ps.length>=2&&!(S.col||{})[id]?`<button class="mini" data-col="${id}" title="Složit několik fotek do jedné stránky">🧩 koláž</button>`:''}${nOut&&!F.out?`<small>(${nOut} vyřazeno)</small>`:''}`));
   const pb=s.querySelector('[data-pick]');if(pb)pb.onclick=ev=>{ev.stopPropagation();autoPick([id],true)};
-  if(!isCol(id)){const cs=document.createElement('div');cs.className='cards';ps.forEach(i=>cs.appendChild(card(i)));
+  const cb=s.querySelector('[data-col]');if(cb)cb.onclick=ev=>{ev.stopPropagation();collageDlg(id)};
+  if(!isCol(id)){const cs=document.createElement('div');cs.className='cards';if((S.col||{})[id])cs.appendChild(colPreview(id,240));ps.forEach(i=>cs.appendChild(card(i)));
    if(!ps.length)cs.innerHTML='<div class="m" style="font-size:12px">Zatím žádná fotka – přesuň sem nějakou přes „Přesunout do…“.</div>';
    s.appendChild(cs)}
   m.appendChild(s)}
@@ -319,7 +398,7 @@ const isCol=k=>COL.has(k);
 function toggleCol(k){if(COL.has(k))COL.delete(k);else COL.add(k);saveCol();const y=scrollY;render();scrollTo(0,y)}
 function setAllCol(collapse){if(collapse){for(const id of ['U',...slotIds()])COL.add(id)}else COL.clear();saveCol();render()}
 async function setSort(v){try{const r=await post(`api/p/${P.id}/settings`,{sort:v});const y=scrollY;load(r);scrollTo(0,y)}catch(e){alert(e.message)}}
-function people(){const cnt={};const ch=new Set(Object.values(S.sel));
+function people(){const cnt={};const ch=new Set(Object.values(S.sel));for(const c of Object.values(S.col||{}))c.cells.forEach(x=>x&&ch.add(x.f));
  for(const [f,w] of Object.entries(S.who))for(const n of w.split(/[,;]+/).map(x=>x.trim()).filter(Boolean)){const k=n.toLowerCase();cnt[k]=cnt[k]||{n,a:0,s:0};cnt[k].a++;if(ch.has(f))cnt[k].s++}
  const l=Object.values(cnt).sort((a,b)=>b.s-a.s||b.a-a.a);
  $('#people').innerHTML=l.length?'Osoby (ve výběru / označeno – klikni pro filtr): '+l.map(x=>`<span class="pp${F.who==x.n.toLowerCase()?' on':''}" data-who="${esc(x.n.toLowerCase())}" title="Ukázat jen stránky s fotkami, kde je ${esc(x.n)}"><b>${esc(x.n)}</b> ${x.s}/${x.a}</span>`).join(' · ')+(F.who?' <button class="mini" data-who="">✕ zrušit filtr osoby</button>':''):'Osoby: u fotky napiš do pole „Kdo je na fotce“.';
@@ -344,22 +423,22 @@ function card(i){
  const d=document.createElement('div');const w=wk(i);const isSel=S.sel[w]==i.f;
  d.className='card'+(isSel?' sel':'')+(S.out[i.f]?' out':'');
  const ph=document.createElement('div');ph.className='ph';ph.appendChild(thumbBox(i,w,170));ph.onclick=()=>{const z=$('#zoom');z.querySelector('img').src=`api/p/${encodeURIComponent(P.id)}/preview/${i.f.split('/').map(encodeURIComponent).join('/')}`;z.classList.remove('hidden')};d.appendChild(ph);
- const cr=cropOf(i,w);const t=tgt(w=='U'?'1':w);const cw=cr.c?Math.round(cr.c[2]*i.w):null;
+ const inCol=Object.entries(S.col||{}).some(([k,c])=>c.cells.some(x=>x&&x.f==i.f));const cr=cropOf(i,w);const t=tgt(w=='U'?'1':w);const cw=cr.c?Math.round(cr.c[2]*i.w):null;
  const low=cr.c&&cw<t.w_px&&Math.abs(cr.c[2]*i.w/(cr.c[3]*i.h)-ratio(w=='U'?'1':w))/ratio(w=='U'?'1':w)<=0.015;
  const est=i.dsrc!='exif';
  const info=document.createElement('div');
  info.innerHTML=`<div class="n">${esc(i.f)}</div><div class="m"><span class="dt" style="cursor:pointer;text-decoration:underline dotted" title="Změnit datum">${+i.date.slice(8,10)}. ${+i.date.slice(5,7)}. ${i.date.slice(0,4)}</span> · ${i.w}×${i.h}</div><div>
  ${i.dsrc=='soubor'?`<span class="badge est crop" title="Fotka nemá datum z fotoaparátu. Klikni a doplň ho.">⚠ chybí datum – doplnit</span>`:i.dsrc=='nazev'?`<span class="badge est" title="Datum je odhadnuté z názvu souboru (u WhatsAppu jde o den přijetí). Klikni pro úpravu.">📅 datum z názvu souboru</span>`:i.dsrc=='ručně'?`<span class="badge est" title="Datum jste zadali ručně. Klikni pro úpravu.">📅 datum zadáno ručně</span>`:''}
- ${w!='U'&&cr.src=='auto'?`<span class="badge auto" title="Poměr stran neodpovídá. Při exportu se ořízne automaticky – nebo klikni na ✂ Ořez.">✂ ořízne se automaticky</span>`:''}
+ ${w!='U'&&cr.src=='auto'&&!inCol?`<span class="badge auto" title="Poměr stran neodpovídá. Při exportu se ořízne automaticky – nebo klikni na ✂ Ořez.">✂ ořízne se automaticky</span>`:''}
  ${cr.src=='ručně'?(Math.abs(cr.c[2]*i.w/(cr.c[3]*i.h)-ratio(w=='U'?'1':w))/ratio(w=='U'?'1':w)>0.015?'<span class="badge" title="Jiný poměr než šablona – okraje se doplní výplní">✂ vlastní poměr + výplň</span>':'<span class="badge">✂ oříznuto</span>'):''}
  ${low?`<span class="badge low" title="Výřez má ${cw} px, šablona chce ${t.w_px} px">nízké rozlišení (${cw} px)</span>`:''}
- ${(i.f in S.move)?'<span class="badge">přesunuto</span>':''}</div>`;
+ ${(i.f in S.move)?'<span class="badge">přesunuto</span>':''}${inCol?'<span class="badge" style="background:#e7f3e4">🧩 v koláži</span>':''}</div>`;
  d.appendChild(info);info.querySelectorAll('.est,.dt').forEach(e=>e.onclick=()=>dateDlg(i));
  const b=document.createElement('div');b.className='btns';
  const mk=(t,on,f,cls)=>{const x=document.createElement('button');x.textContent=t;if(on)x.classList.add('on');if(cls)x.classList.add(cls);x.onclick=f;return x};
  const bo=mk(S.out[i.f]?'↩ Vrátit':'✕ Vyřadit',!!S.out[i.f],()=>{if(S.out[i.f])delete S.out[i.f];else{S.out[i.f]=1;for(const k in S.sel)if(S.sel[k]==i.f)delete S.sel[k]}save();render()},'x');
  if(S.out[i.f]){b.append(bo);d.appendChild(b);return d}
- if(w!='U')b.append(mk(isSel?'✓ Vybráno':'Vybrat',isSel,()=>{if(isSel)delete S.sel[w];else{for(const k in S.sel)if(S.sel[k]==i.f)delete S.sel[k];S.sel[w]=i.f}save();render()}));
+ if(w!='U')b.append(mk(isSel?'✓ Vybráno':'Vybrat',isSel,()=>{if((S.col||{})[w]){if(!confirm('Na této stránce je koláž. Zrušit ji a dát tam jen jednu fotku?'))return;delete S.col[w]}if(isSel)delete S.sel[w];else{for(const k in S.sel)if(S.sel[k]==i.f)delete S.sel[k];S.sel[w]=i.f}save();render()}));
  if(w!='U')b.append(mk('✂ Ořez',false,()=>cropEditor(i,w)));
  b.append(mk('📅 Datum',false,()=>dateDlg(i)));
  b.append(bo);
@@ -369,7 +448,7 @@ function card(i){
  b.append(sel);d.appendChild(b);
  const who=document.createElement('input');who.className='who';who.placeholder='Kdo je na fotce';who.value=S.who[i.f]||'';
  who.onchange=()=>{const v=who.value.trim();if(v)S.who[i.f]=v;else delete S.who[i.f];save();people()};d.appendChild(who);
- if(isSel){const c=document.createElement('input');c.className='cap';if(T().caption_max)c.maxLength=T().caption_max;c.placeholder=`Popisek${T().caption_max?' (max '+T().caption_max+' znaků)':''}`;c.value=S.cap[i.f]||'';
+ if(isSel&&!(S.col||{})[w]){const c=document.createElement('input');c.className='cap';if(T().caption_max)c.maxLength=T().caption_max;c.placeholder=`Popisek${T().caption_max?' (max '+T().caption_max+' znaků)':''}`;c.value=S.cap[i.f]||'';
   c.onchange=()=>{const v=c.value.trim();if(v)S.cap[i.f]=v;else delete S.cap[i.f];save()};d.appendChild(c)}
  return d}
 function dateDlg(i){

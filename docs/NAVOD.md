@@ -97,6 +97,8 @@ U každé fotky jsou tyto ovládací prvky:
 
 **📤 Přidat fotky** – nahraje fotky z právě používaného zařízení (třeba z mobilu nebo jiného počítače) rovnou do složky s fotkami projektu na hlavním počítači. Fotky se hned zařadí podle data. Umí JPG a PNG; iPhone fotky ve formátu HEIC při nahrávání obvykle sám převede na JPG. Když už ve složce fotka se stejným názvem je, uloží se nová s číslem na konci – nic se nepřepíše.
 
+**🧩 Koláž** – když chcete na jednu stránku víc fotek, klikněte v nadpisu týdne (měsíce) na *🧩 koláž*. Vyberte rozložení (2 vedle sebe, 2 pod sebou, 1 velká + 2, 1 nahoře + 2, 3 vedle sebe, 4 v mřížce), mezery a jejich barvu. Klikněte do políčka a pak na fotku pod náhledem – vloží se do něj. Tažením fotku v políčku posunete, posuvníkem přiblížíte. Do koláže jdou fotky, které jsou v daném týdnu; fotky odjinud sem nejdřív přesuňte přes *Přesunout do…*. Hotová koláž se ukazuje v sekci stránky (tlačítko *Upravit*) a při exportu se z ní složí jeden obrázek v rozměru šablony. Program upozorní, když by některá fotka byla v tisku málo ostrá. Když místo koláže vyberete jednu fotku tlačítkem *Vybrat*, koláž se po potvrzení zruší.
+
 Tlačítko **Jen nevybrané** skryje hotové stránky. Tlačítko **✅ Jen vybrané** ukáže finální přehled: u každé stránky jen vybranou fotku (stránky bez výběru jsou označené *nevybráno*), takže hned vidíte, jaká fotka bude na jakém týdnu nebo měsíci.
 
 Barevná lišta se stránkami nahoře zůstává při posouvání vidět i na mobilu, takže pořád víte, které stránky jsou ještě volné. Kliknutím na stránku v liště na ni skočíte.

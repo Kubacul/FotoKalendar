@@ -5,7 +5,7 @@ const DATA = window.DEMO_DATA;              // {media:{f:{w,h,date,dsrc,who}}, t
 const KEY = 'fk-demo-v1';
 const SETS = DATA.sets, SET0 = Object.keys(SETS)[0];
 const MONTHS = ["leden","únor","březen","duben","květen","červen","červenec","srpen","září","říjen","listopad","prosinec"];
-const EMPTY = {sel:{},who:{},cap:{},move:{},out:{},crop:{},date:{},fill:{}};
+const EMPTY = {sel:{},who:{},cap:{},move:{},out:{},crop:{},date:{},fill:{},col:{}};
 const clone = o => JSON.parse(JSON.stringify(o));
 const cap = s => s[0].toUpperCase()+s.slice(1);
 

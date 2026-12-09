@@ -1,5 +1,8 @@
 # Změny
 
+## 1.10.0 – 2026-12-09
+- **🧩 Koláž:** víc fotek na jednu stránku – 6 rozložení (2–4 fotky), nastavitelné mezery a jejich barva, posun a přiblížení fotky v každém políčku, živý náhled. Export z koláže složí jeden obrázek v rozměru šablony; v přehledu osob se počítají i fotky z koláží.
+
 ## 1.9.1 – 2026-12-09
 - **Filtr podle osoby:** kliknutím na jméno v přehledu osob se ukážou jen stránky s fotkami, kde ta osoba je; ostatní stránky v liště zešednou.
 - **Tlačítko ↑ Nahoru:** po odscrollování dolů se vlevo dole objeví plovoucí tlačítko pro rychlý návrat nahoru.

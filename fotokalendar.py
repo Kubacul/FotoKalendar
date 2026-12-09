@@ -12,7 +12,7 @@ except ImportError:
     print("Chybí knihovna Pillow. Nainstaluj: py -m pip install pillow"); input("Enter pro konec"); sys.exit(1)
 Image.MAX_IMAGE_PIXELS = 400_000_000
 
-__version__ = "1.9.1"
+__version__ = "1.10.0"
 FROZEN = getattr(sys, "frozen", False)
 # RES = přibalené soubory (app.html, katalog šablon); APP = složka pro data uživatele (projekty, vlastní šablony)
 RES = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -318,7 +318,7 @@ def autocrop(img, ratio):
     return [round(x0, 5), round(y0, 5), round(fw, 5), round(fh, 5)]
 
 # ---------------- projekty ----------------
-EMPTY_STATE = {"sel": {}, "who": {}, "cap": {}, "move": {}, "out": {}, "crop": {}, "date": {}, "fill": {}}
+EMPTY_STATE = {"sel": {}, "who": {}, "cap": {}, "move": {}, "out": {}, "crop": {}, "date": {}, "fill": {}, "col": {}}
 
 def load_project(pid):
     p = jload(os.path.join(pdir(pid), "project.json"), None)
@@ -422,6 +422,45 @@ def fill_canvas(full, box, ratio, mode):
     bg.paste(im, (px, py))
     return bg
 
+# rozložení koláží (shodné s app.html): [x, y, šířka, výška] v podílech stránky
+LAYOUTS = {"2v": [[0, 0, .5, 1], [.5, 0, .5, 1]], "2h": [[0, 0, 1, .5], [0, .5, 1, .5]],
+           "3l": [[0, 0, .6, 1], [.6, 0, .4, .5], [.6, .5, .4, .5]], "3t": [[0, 0, 1, .6], [0, .6, .5, .4], [.5, .6, .5, .4]],
+           "3c": [[0, 0, 1 / 3, 1], [1 / 3, 0, 1 / 3, 1], [2 / 3, 0, 1 / 3, 1]],
+           "4q": [[0, 0, .5, .5], [.5, 0, .5, .5], [0, .5, .5, .5], [.5, .5, .5, .5]]}
+
+def collage_rects(lay, W, H, g):
+    gp = g * min(W, H); out = []
+    for r in LAYOUTS[lay]:
+        x0, y0, x1, y1 = r[0] * W, r[1] * H, (r[0] + r[2]) * W, (r[1] + r[3]) * H
+        if r[0] > 0.001: x0 += gp / 2
+        if r[0] + r[2] < 0.999: x1 -= gp / 2
+        if r[1] > 0.001: y0 += gp / 2
+        if r[1] + r[3] < 0.999: y1 -= gp / 2
+        out.append((round(x0), round(y0), round(x1), round(y1)))
+    return out
+
+def render_collage(source, col, size):
+    W, H = size["w_px"], size["h_px"]
+    c = col.get("c") or "#ffffff"
+    try:
+        bgc = tuple(int(c.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    except Exception:
+        bgc = (255, 255, 255)
+    page = Image.new("RGB", (W, H), bgc)
+    for cell, (x0, y0, x1, y1) in zip(col["cells"], collage_rects(col["l"], W, H, float(col.get("g") or 0))):
+        path = os.path.join(source, cell["f"])
+        if not os.path.exists(path):
+            continue
+        im = oriented(path).convert("RGB")
+        rw, rh = x1 - x0, y1 - y0
+        iw, ih = im.size
+        sc = max(rw / iw, rh / ih) * float(cell.get("z") or 1)
+        w, h = rw / sc, rh / sc
+        sx = (iw - w) * float(cell.get("x", .5)); sy = (ih - h) * float(cell.get("y", .35))
+        part = im.crop((round(sx), round(sy), round(sx + w), round(sy + h))).resize((rw, rh), Image.LANCZOS)
+        page.paste(part, (x0, y0))
+    return page
+
 def run_export(pid):
     st = EXPORTS[pid]
     try:
@@ -437,6 +476,17 @@ def run_export(pid):
         caps, rows = [], ["poradi;slot;soubor;popisek;osoby"]
         for sid, num, size in order:
             f = S["sel"].get(sid)
+            col = S.get("col", {}).get(sid)
+            if col and col.get("l") in LAYOUTS and col.get("cells"):
+                im = render_collage(p["source"], col, size)
+                dpi = round(size["w_px"] / (size["w_mm"] / 25.4))
+                im.save(os.path.join(out, num + ".jpg"), "JPEG", quality=95, dpi=(dpi, dpi), subsampling=0)
+                cap = S["cap"].get(f, "") if f else ""; caps.append(cap)
+                files = " + ".join(c["f"] for c in col["cells"])
+                who = ", ".join(dict.fromkeys(n.strip() for c in col["cells"] for n in re.split(r"[,;]+", S["who"].get(c["f"], "")) if n.strip()))
+                rows.append(f"{num};{label[sid]};{files.replace(';', ',')};{cap.replace(';', ',')};{who.replace(';', ',')}")
+                st["done"] += 1
+                continue
             if not f or not os.path.exists(os.path.join(p["source"], f)):
                 st["missing"].append(label[sid]); caps.append(""); rows.append(f"{num};{label[sid]};;;"); st["done"] += 1; continue
             im = oriented(os.path.join(p["source"], f))
