@@ -12,7 +12,7 @@ except ImportError:
     print("Chybí knihovna Pillow. Nainstaluj: py -m pip install pillow"); input("Enter pro konec"); sys.exit(1)
 Image.MAX_IMAGE_PIXELS = 400_000_000
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 FROZEN = getattr(sys, "frozen", False)
 # RES = přibalené soubory (app.html, katalog šablon); APP = složka pro data uživatele (projekty, vlastní šablony)
 RES = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -532,6 +532,15 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.send(200, {**c, "running_local": LOCAL_ONLY})
         if parts[1:] == ["update"]:
             return self.send(200, check_update(force=bool(q.get("force"))))
+        if parts[1:] == ["update", "install"]:
+            if method == "POST":
+                if self.client_address[0] not in ("127.0.0.1", "::1"):
+                    return self.send(403, {"error": "Aktualizaci spusťte na hlavním počítači, kde aplikace běží."})
+                if UPDATE["status"] in ("stahuji", "instaluji", "restart"):
+                    return self.send(409, {"error": "Aktualizace už běží."})
+                UPDATE.update(status="stahuji", pct=0, msg="Připravuji…")
+                threading.Thread(target=run_update, daemon=True).start()
+            return self.send(200, UPDATE)
         if parts[1:] == ["templates"]:
             if method == "POST":
                 t = self.body(); ts = user_templates(); t["id"] = t.get("id") or slug(t["name"])
@@ -654,13 +663,88 @@ def check_update(force=False):
         with urllib.request.urlopen(req, timeout=6) as r:
             j = json.load(r)
         zipa = next((a["browser_download_url"] for a in j.get("assets", []) if a["name"].endswith(".zip")), None)
-        out.update(latest=j.get("tag_name", "").lstrip("v"), url=j.get("html_url"), download=zipa,
+        out.update(latest=j.get("tag_name", "").lstrip("v"), tag=j.get("tag_name"), url=j.get("html_url"), download=zipa,
+                   can_install=(not FROZEN) or (os.name == "nt" and bool(zipa)),
                    notes=(j.get("body") or "")[:3000], newer=_ver(j.get("tag_name")) > _ver(__version__))
     except Exception as e:
         if getattr(e, "code", None) != 404:  # 404 = zatím žádné vydání
             out["error"] = str(e)
     _UPD.update(t=time.time(), data=out)
     return out
+
+UPDATE = {"status": "nic", "pct": 0, "msg": ""}
+SERVER = {"srv": None}
+KEEP = ("projekty", "sablony.json", "nastaveni.json")  # data uživatele – aktualizace se jich nedotkne
+
+def _download(url, dest):
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "FotoKalendar/" + __version__})
+    with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as f:
+        total = int(r.headers.get("Content-Length") or 0); got = 0
+        while True:
+            chunk = r.read(256 * 1024)
+            if not chunk: break
+            f.write(chunk); got += len(chunk)
+            if total: UPDATE["pct"] = round(got / total * 100)
+
+def run_update():
+    """Stáhne nejnovější verzi z GitHubu, nahradí program (data zůstanou) a aplikaci restartuje."""
+    import zipfile, shutil, tempfile
+    try:
+        info = check_update(force=True)
+        if not info.get("newer"):
+            UPDATE.update(status="chyba", msg="Novější verze není k dispozici."); return
+        UPDATE.update(status="stahuji", pct=0, msg=f"Stahuji verzi {info['latest']}…", target=info["latest"])
+        tmp = tempfile.mkdtemp(prefix="fotokal-upd-")
+        zpath = os.path.join(tmp, "update.zip")
+        if FROZEN:
+            _download(info["download"], zpath)
+        else:
+            _download(f"https://github.com/{REPO}/archive/refs/tags/{info['tag']}.zip", zpath)
+        UPDATE.update(status="instaluji", msg="Instaluji…")
+        with zipfile.ZipFile(zpath) as z:
+            z.extractall(os.path.join(tmp, "x"))
+        root = os.path.join(tmp, "x")
+        subs = [d for d in os.listdir(root) if os.path.isdir(os.path.join(root, d))]
+        if not FROZEN and len(subs) == 1 and not os.path.exists(os.path.join(root, "fotokalendar.py")):
+            root = os.path.join(root, subs[0])  # zdrojový zip má vše v podsložce
+        exe_name = os.path.basename(sys.executable) if FROZEN else None
+        for dirpath, dirs, files in os.walk(root):
+            rel_dir = os.path.relpath(dirpath, root)
+            if rel_dir.split(os.sep)[0] in KEEP or rel_dir.startswith(".github"):
+                continue
+            os.makedirs(os.path.join(APP, rel_dir), exist_ok=True)
+            for fn in files:
+                if fn in KEEP or (rel_dir == "." and fn.startswith(".")):
+                    continue
+                src = os.path.join(dirpath, fn); dst = os.path.normpath(os.path.join(APP, rel_dir, fn))
+                if FROZEN and rel_dir == "." and fn.lower() == "fotokalendar.exe":
+                    cur = os.path.join(APP, exe_name)
+                    old = cur[:-4] + ".old.exe"
+                    if os.path.exists(old): os.remove(old)
+                    os.rename(cur, old)  # běžící .exe jde ve Windows přejmenovat
+                    shutil.copy2(src, cur)
+                    continue
+                shutil.copy2(src, dst)
+        shutil.rmtree(tmp, ignore_errors=True)
+        UPDATE.update(status="restart", pct=100, msg="Restartuji aplikaci…")
+        threading.Timer(0.8, restart_app).start()
+    except Exception as e:
+        traceback.print_exc()
+        UPDATE.update(status="chyba", msg=f"Aktualizace se nepovedla: {e}")
+
+def restart_app():
+    import subprocess
+    args = [a for a in sys.argv[1:] if a not in ("--no-browser", "--po-aktualizaci")] + ["--no-browser", "--po-aktualizaci"]
+    cmd = ([sys.executable] if FROZEN else [sys.executable, os.path.abspath(__file__)]) + args
+    try:
+        if SERVER["srv"]:
+            SERVER["srv"].server_close()
+    except Exception:
+        pass
+    flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0) if os.name == "nt" else 0
+    subprocess.Popen(cmd, cwd=APP, creationflags=flags)
+    os._exit(0)
 
 def open_folder(path):
     if os.name == "nt":
@@ -711,6 +795,13 @@ def lan_ip():
         s.close()
 
 if __name__ == "__main__":
+    if "--po-aktualizaci" in sys.argv:
+        time.sleep(1.5)  # počkat, až původní proces uvolní port
+    if FROZEN:
+        for fn in os.listdir(APP):
+            if fn.lower().endswith(".old.exe"):
+                try: os.remove(os.path.join(APP, fn))
+                except Exception: pass
     templates()
     srv = None
     for port in range(PORT, PORT + 20):
@@ -730,6 +821,9 @@ if __name__ == "__main__":
         print("  Když se Windows zeptají na bránu firewall a nemáte admin práva, klikněte Zrušit –")
         print("  na tomto PC vše funguje dál. Trvale vypnete v aplikaci: Nastavení aplikace → Jen tento počítač.")
     print("Ukončení: zavři toto okno.")
+    if "--po-aktualizaci" in sys.argv:
+        print(f"Aktualizace na verzi {__version__} proběhla. Stránku v prohlížeči stačí obnovit.")
     if "--no-browser" not in sys.argv:
         threading.Timer(1.0, lambda: webbrowser.open(f"http://localhost:{PORT}")).start()
+    SERVER["srv"] = srv
     srv.serve_forever()

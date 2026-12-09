@@ -34,7 +34,8 @@ Aplikace běží na vašem počítači a otevírá se v prohlížeči. Na mobilu
   - bílá, černá nebo vlastní barva.
 - **Popisky** k fotkám s hlídáním počtu znaků podle šablony.
 - **Export do tisku**: `000.jpg` (titulka) a `001…` v pořadí stránek, `popisky.txt` a `prehled.csv`.
-- **Mobil a sdílení**: více lidí najednou přes Wi‑Fi, změny se průběžně ukládají a synchronizují.
+- **Mobil, další počítače a sdílení**: více lidí najednou přes domácí síť (QR kód pro mobil), změny se průběžně ukládají a synchronizují. Hlavní počítač musí být zapnutý.
+- **Automatické aktualizace** jedním tlačítkem, data zůstanou zachovaná.
 
 ## Stažení a spuštění
 

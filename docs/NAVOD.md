@@ -2,7 +2,7 @@
 
 ## Obsah
 1. [Spuštění](#1-spuštění)
-2. [Práce na mobilu a sdílení](#2-práce-na-mobilu-a-sdílení)
+2. [Práce na mobilu, jiném počítači a sdílení](#2-práce-na-mobilu-jiném-počítači-a-sdílení)
 3. [Nový projekt](#3-nový-projekt)
 4. [Jak se fotky řadí](#4-jak-se-fotky-řadí)
 5. [Výběr fotek](#5-výběr-fotek)
@@ -23,8 +23,16 @@ Otevře se černé okno a po chvíli i prohlížeč s adresou `http://localhost:
 
 Když je port 8027 obsazený, aplikace si sama vezme další volný (8028, …). Přesnou adresu vždy vypíše v okně.
 
-## 2. Práce na mobilu a sdílení
-Nejjednodušší je tlačítko **📱 Připojit mobil** (vpravo nahoře). Ukáže adresu a **QR kód** – stačí ho naskenovat fotoaparátem mobilu. Zaškrtnutím *otevřít rovnou tento projekt* se mobil otevře přímo v rozpracovaném kalendáři.
+## 2. Práce na mobilu, jiném počítači a sdílení
+Ve výchozím nastavení je sdílení v domácí síti **zapnuté** – k aplikaci se může připojit mobil, tablet i jiný počítač. Na nich se nic neinstaluje, stačí prohlížeč.
+
+> ⚠ **Hlavní počítač** (ten, kde běží černé okno) musí být po celou dobu **zapnutý a neuspaný** a okno aplikace otevřené. Fotky i výběr jsou uložené jen na něm.
+
+Nejjednodušší je tlačítko **📱 Připojit další zařízení** (vpravo nahoře). Ukáže adresu a **QR kód**:
+- **mobil / tablet:** naskenujte QR kód fotoaparátem,
+- **jiný počítač:** otevřete prohlížeč a do adresního řádku napište zobrazenou adresu (např. `http://192.168.1.20:8027`).
+
+Zaškrtnutím *otevřít rovnou tento projekt* se zařízení otevře přímo v rozpracovaném kalendáři. Na služebním počítači bez práv správce zapněte režim **Jen tento počítač** (viz Řešení problémů).
 
 Adresu pro mobil vypíše také černé okno aplikace, třeba `http://192.168.1.20:8027`.
 1. Mobil musí být připojený ke **stejné Wi‑Fi** jako počítač.
@@ -116,9 +124,12 @@ Průběh exportu ukazuje okénko v pravém dolním rohu, mezitím můžete dál 
 Tyto soubory pak nahrajete do objednávky u tiskárny, třeba v asistované objednávce u CDSM.
 
 ## Aktualizace
-Aplikace si při otevření sama zjistí na GitHubu, jestli nevyšla nová verze. Pokud ano, nahoře se objeví pruh s odkazem **⬇ Stáhnout**. Ručně to ověříte odkazem *Zkontrolovat aktualizace* v patičce úvodní stránky.
+Aplikace si při otevření sama zjistí na GitHubu, jestli nevyšla nová verze. Pokud ano, nahoře se objeví pruh s tlačítkem **⬇ Stáhnout a nainstalovat**:
+1. Aplikace stáhne novou verzi (je potřeba internet),
+2. nahradí program – **projekty, výběry, ořezy, vlastní šablony i nastavení zůstanou**,
+3. sama se restartuje a stránka se načte znovu. Připojená zařízení stačí obnovit.
 
-Aktualizace programu .exe: stáhněte nový zip a nahraďte jím `FotoKalendar.exe` ve své složce. Složky `projekty` a soubor `sablony.json` nechte být, vaše práce tak zůstane.
+Aktualizaci lze spustit jen na hlavním počítači (tam, kde běží černé okno). Ručně ověříte novou verzi odkazem *Zkontrolovat aktualizace* v patičce úvodní stránky. Pokud automatická aktualizace selže (např. firemní síť blokuje GitHub), stáhněte zip ručně a nahraďte jím `FotoKalendar.exe`.
 
 ## 8. Data, záloha, přenos na jiný počítač
 - `projekty\<projekt>\project.json` – výběr, ořezy, popisky, osoby,

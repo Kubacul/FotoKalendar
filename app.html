@@ -71,7 +71,7 @@ window.onhashchange=route;
 /* ---------- domů ---------- */
 async function home(){
  const [ps,ts]=await Promise.all([api('api/projects'),api('api/templates')]);
- $('#root').innerHTML=`<header><h1>FotoKalendář <small>výběr a příprava fotek do kalendářů</small><span style="flex:1"></span><button onclick="connectDlg()">📱 Připojit mobil</button><button onclick="location.hash='#help'">❓ Nápověda</button></h1></header><main>
+ $('#root').innerHTML=`<header><h1>FotoKalendář <small>výběr a příprava fotek do kalendářů</small><span style="flex:1"></span><button onclick="connectDlg()">📱 Připojit další zařízení</button><button onclick="location.hash='#help'">❓ Nápověda</button></h1></header><main>
  <section><h2>Projekty</h2><div class="plist">${ps.map(p=>`<div class="pr"><div><b><a href="#p/${encodeURIComponent(p.id)}">${esc(p.name)}</a></b><div class="m">${p.year} · ${esc(p.template)} · vybráno ${p.selected}<br>${esc(p.source)}</div></div><button onclick="location.hash='#p/${encodeURIComponent(p.id)}'">Otevřít</button></div>`).join('')||'<div class="m">Zatím žádný projekt.</div>'}</div>
  <div class="btns" style="margin-top:10px"><button class="pri" id="newP">+ Nový projekt</button><button id="newT">+ Nová šablona</button></div></section>
  <section><h2>Šablony</h2>${groups(ts).map(([g,l])=>`<details ${g=='Vlastní šablony'?'open':''}><summary style="cursor:pointer;font-weight:600;margin:6px 0">${esc(g)} (${l.length})</summary>${l.map(t=>`<div class="m" style="margin:4px 0 4px 14px"><b style="color:#222">${esc(t.name)}</b> – ${TYP[t.type]}, ${t.count} stran, fotka ${t.slot.w_mm}×${t.slot.h_mm} mm (${t.slot.w_px}×${t.slot.h_px} px)${t.title?`, titulka ${t.title.w_mm}×${t.title.h_mm} mm (${t.title.w_px}×${t.title.h_px} px)`:', bez titulky'}${t.caption_max?`, popisek max ${t.caption_max} znaků`:''}${t.note?` <i>(${esc(t.note)})</i>`:''} <a href="#" data-edit="${esc(t.id)}">${t.source=='cdsm'?'kopírovat a upravit':'upravit'}</a></div>`).join('')}</details>`).join('')}</section>
@@ -175,7 +175,7 @@ function build(){
  <div class="legend"><span><b style="background:var(--ok)"></b>vybráno</span><span><b style="background:var(--warn)"></b>jsou kandidáti</span><span><b style="background:var(--bad)"></b>nic</span><span id="stats"></span></div>
  <div id="people"></div>
  <div class="tools"><input id="q" placeholder="Hledat osobu / soubor…" style="width:180px"><button id="fOpen">Jen nevybrané</button><button id="fOut">Zobrazit vyřazené</button>
- <button id="bScan">↻ Načíst složku znovu</button><button id="bSet">⚙ Nastavení</button><button id="bExp" class="pri">⬇ Export do tisku</button><button onclick="connectDlg()">📱 Připojit mobil</button><button onclick="location.hash='#help'">❓ Nápověda</button><span id="sync"></span></div></header><main id="main"></main>`;
+ <button id="bScan">↻ Načíst složku znovu</button><button id="bSet">⚙ Nastavení</button><button id="bExp" class="pri">⬇ Export do tisku</button><button onclick="connectDlg()">📱 Připojit další zařízení</button><button onclick="location.hash='#help'">❓ Nápověda</button><span id="sync"></span></div></header><main id="main"></main>`;
  $('#q').oninput=e=>{F.q=e.target.value;render()};
  $('#fOpen').onclick=e=>{F.open=!F.open;e.target.classList.toggle('on',F.open);render()};
  $('#fOut').onclick=e=>{F.out=!F.out;e.target.classList.toggle('on',F.out);render()};
@@ -348,8 +348,8 @@ function cropEditor(i,sid){
 async function connectDlg(){
  let n;try{n=await api('api/network')}catch(e){return alert(e.message)}
  const onMobile=!['localhost','127.0.0.1'].includes(location.hostname);
- if(n.local){const m=modal(`<h2 style="margin-top:0">📱 Připojit mobil</h2><div style="font-size:14px;max-width:560px">
-  <p>Aplikace teď běží v režimu <b>Jen tento počítač</b>, takže se k ní z mobilu připojit nedá.</p>
+ if(n.local){const m=modal(`<h2 style="margin-top:0">📱 Připojit další zařízení</h2><div style="font-size:14px;max-width:560px">
+  <p>Aplikace teď běží v režimu <b>Jen tento počítač</b>, takže se k ní z mobilu ani z jiného počítače připojit nedá.</p>
   <p>Chcete-li povolit připojení ostatních zařízení v domácí síti:</p>
   <ol><li>Klikněte na <b>Povolit připojení z mobilu</b>.</li><li>Zavřete černé okno aplikace a spusťte FotoKalendář znovu (ne přes spouštěč „jen tento počítač“).</li>
   <li>Pokud se Windows zeptají na bránu firewall, povolte <b>Soukromé sítě</b> (na služebním počítači to může vyžadovat práva správce).</li><li>Pak znovu otevřete toto okno – ukáže QR kód.</li></ol>
@@ -358,8 +358,9 @@ async function connectDlg(){
  if(!n.ips.length)return alert('Počítač není připojený k žádné místní síti.');
  const path=P&&location.hash.startsWith('#p/')?location.hash:'';
  const m=modal(`<h2 style="margin-top:0">📱 Připojit mobil nebo jiný počítač</h2><div style="font-size:14px;max-width:640px">
+  <div style="background:#fff4d6;border:1px solid #f0d58a;border-radius:8px;padding:8px 10px;margin-bottom:10px">⚠ <b>Tento počítač je „hlavní“</b> – fotky i výběr jsou uložené jen na něm a ostatní zařízení se připojují k němu. Musí proto zůstat <b>zapnutý</b> (ne uspaný) a <b>černé okno aplikace otevřené</b>. Na ostatních zařízeních se nic neinstaluje – stačí prohlížeč.</div>
   <div class="qrbox"><div>${n.qr?`<img id="cQr" alt="QR kód">`:`<div class="m" style="width:220px">QR kód není k dispozici (chybí knihovna <code>qrcode</code>). Adresu opište ručně.</div>`}</div>
-  <div style="flex:1;min-width:240px"><ol style="padding-left:18px;margin-top:0"><li>Připojte mobil ke <b>stejné Wi‑Fi</b> jako tento počítač.</li><li>Naskenujte QR kód fotoaparátem mobilu,<br>nebo do prohlížeče napište adresu:</li></ol>
+  <div style="flex:1;min-width:240px"><ol style="padding-left:18px;margin-top:0"><li>Připojte mobil nebo jiný počítač ke <b>stejné síti</b> (Wi‑Fi nebo kabel) jako tento počítač.</li><li><b>Mobil:</b> naskenujte QR kód fotoaparátem.<br><b>Jiný počítač:</b> otevřete prohlížeč (Chrome, Edge, Firefox…) a do adresního řádku napište:</li></ol>
   <div id="cUrl" style="font-size:18px;font-weight:600;word-break:break-all;margin:6px 0 6px 18px"></div>
   ${n.ips.length>1?`<div style="margin-left:18px" class="m">Nefunguje? Zkuste jinou adresu: <select id="cIp">${n.ips.map(i=>`<option>${i}</option>`).join('')}</select></div>`:''}
   <label style="display:block;margin:10px 0 0 18px"><input type="checkbox" id="cP" ${path?'checked':''} ${path?'':'disabled'}> otevřít rovnou tento projekt</label></div></div>
@@ -427,11 +428,28 @@ async function checkUpdate(force){
  try{const u=await api('api/update'+(force?'?force=1':''));const b=$('#upd');
   if(u.newer){let skip=null;try{skip=localStorage.getItem('fk-upd-skip')}catch(e){}
    if(!force&&skip==u.latest)return u;
+   const here=['localhost','127.0.0.1'].includes(location.hostname);
    b.innerHTML=`<b>🎉 Je dostupná nová verze ${esc(u.latest)}</b> <span class="m">(máte ${esc(u.current)})</span>
-    ${u.download?`<a href="${esc(u.download)}" target="_blank">⬇ Stáhnout</a>`:''}<a href="${esc(u.url)}" target="_blank">Co je nového</a>
+    ${u.can_install&&here?`<button class="pri" id="uInst">⬇ Stáhnout a nainstalovat</button>`:u.can_install?'<span class="m">Aktualizaci spusťte na hlavním počítači.</span>':''}
+    ${u.download?`<a href="${esc(u.download)}" target="_blank">stáhnout ručně</a>`:''}<a href="${esc(u.url)}" target="_blank">Co je nového</a>
     <span style="flex:1"></span><button id="uSkip">Připomenout příště</button>`;
-   b.classList.remove('hidden');$('#uSkip').onclick=()=>{try{localStorage.setItem('fk-upd-skip',u.latest)}catch(e){}b.classList.add('hidden')}}
+   b.classList.remove('hidden');if($('#uInst'))$('#uInst').onclick=()=>installUpdate(u);$('#uSkip').onclick=()=>{try{localStorage.setItem('fk-upd-skip',u.latest)}catch(e){}b.classList.add('hidden')}}
   return u}catch(e){return null}}
+async function installUpdate(u){
+ if(!confirm(`Stáhnout a nainstalovat verzi ${u.latest}?\n\nVaše projekty, výběry a šablony zůstanou zachované. Aplikace se na chvíli restartuje – připojená zařízení stačí potom obnovit.`))return;
+ const m=modal(`<h2 style="margin-top:0">Aktualizace na verzi ${esc(u.latest)}</h2><div style="font-size:14px;min-width:min(420px,85vw)"><div id="uMsg">Začínám…</div>
+  <div style="height:8px;background:#e5e5e5;border-radius:4px;overflow:hidden;margin:10px 0"><i id="uBar" style="display:block;height:100%;width:0;background:var(--acc);transition:width .3s"></i></div><div class="m" id="uNote">Nezavírejte prosím okno aplikace.</div></div>`);
+ m.onclick=null;
+ try{await post('api/update/install')}catch(e){$('#uMsg',m).textContent=e.message;return}
+ let restarting=false;const t0=Date.now();
+ const tick=async()=>{
+  if(!restarting){try{const r=await api('api/update/install');$('#uMsg',m).textContent=r.msg||r.status;$('#uBar',m).style.width=(r.pct||0)+'%';
+    if(r.status=='chyba'){$('#uNote',m).innerHTML='<button onclick="this.closest(\'.modal\').remove()">Zavřít</button>';return}
+    if(r.status=='restart')restarting=true}catch(e){restarting=true}}
+  else{$('#uMsg',m).textContent='Restartuji aplikaci…';$('#uBar',m).style.width='100%';
+   try{const v=await api('api/version');if(v.version==u.latest){$('#uMsg',m).textContent='✅ Hotovo – načítám novou verzi…';setTimeout(()=>location.reload(),800);return}}catch(e){}
+   if(Date.now()-t0>120000){$('#uMsg',m).innerHTML='Aplikace se zatím nespustila. Spusťte FotoKalendář znovu ručně a stránku obnovte.';return}}
+  setTimeout(tick,800)};tick()}
 async function manualUpdate(){const u=await checkUpdate(true);
  if(!u||u.error)alert('Nepodařilo se spojit s GitHubem. Zkontroluj připojení k internetu.');else if(!u.newer)alert(`Máte nejnovější verzi (${u.current}).`)}
 checkUpdate();
