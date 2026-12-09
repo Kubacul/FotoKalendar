@@ -8,3 +8,4 @@ dist/
 *.spec
 nastaveni.json
 fotokalendar.log
+_site/

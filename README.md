@@ -6,6 +6,8 @@ Ukážete složku s fotkami za celý rok a FotoKalendář je podle data poříze
 
 Aplikace běží na vašem počítači a otevírá se v prohlížeči. Z mobilu nebo jiného počítače se k ní připojíte přes domácí síť (stačí naskenovat QR kód), takže fotky můžete vybírat společně s rodinou. Fotky nikam neodcházejí a originály zůstávají beze změny.
 
+🐣 **[Vyzkoušejte online ukázku](https://kubacul.github.io/FotoKalendar/)** – běží rovnou v prohlížeči, bez instalace, s ukázkovými fotkami.
+
 ![Projekt kalendáře](docs/img/02-projekt.png)
 
 ## Co umí
