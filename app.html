@@ -186,7 +186,7 @@ function build(){
  <button id="bSort">🪄 Roztřídit automaticky</button><button id="bPick">✨ Vybrat automaticky</button>
  <button id="cAll" title="Sbalit všechny sekce">⊟ Sbalit vše</button><button id="eAll" title="Rozbalit všechny sekce">⊞ Rozbalit vše</button></div>
  <div class="tools"><input id="q" placeholder="Hledat osobu / soubor…" style="width:180px"><button id="fOpen">Jen nevybrané</button><button id="fSel" title="Finální přehled – u každé stránky jen vybraná fotka">✅ Jen vybrané</button><button id="fOut">Zobrazit vyřazené</button>
- <button id="bScan">↻ Načíst složku znovu</button><button id="bSet">⚙ Nastavení</button><button id="bExp" class="pri">⬇ Export do tisku</button><button onclick="connectDlg()">📱 Připojit další zařízení</button><button onclick="location.hash='#help'">❓ Nápověda</button><span id="sync"></span></div></header><main id="main"></main>`;
+ <button id="bUp" title="Nahrát fotky z tohoto zařízení (třeba z mobilu) do složky projektu">📤 Přidat fotky</button><input type="file" id="upF" accept="image/*" multiple hidden><button id="bScan">↻ Načíst složku znovu</button><button id="bSet">⚙ Nastavení</button><button id="bExp" class="pri">⬇ Export do tisku</button><button onclick="connectDlg()">📱 Připojit další zařízení</button><button onclick="location.hash='#help'">❓ Nápověda</button><span id="sync"></span></div></header><main id="main"></main>`;
  document.querySelectorAll('[data-sort]').forEach(x=>{x.classList.toggle('on',x.dataset.sort==(P.sort||'slot'));x.onclick=()=>setSort(x.dataset.sort)});
  $('#bSort').onclick=autoSortDlg;$('#bPick').onclick=()=>autoPickDlg();
  $('#cAll').onclick=()=>setAllCol(true);$('#eAll').onclick=()=>setAllCol(false);
@@ -194,12 +194,21 @@ function build(){
  $('#fOpen').onclick=e=>{F.open=!F.open;if(F.open)F.sel=false;e.target.classList.toggle('on',F.open);$('#fSel').classList.remove('on');render()};
  $('#fSel').onclick=e=>{F.sel=!F.sel;if(F.sel)F.open=false;e.target.classList.toggle('on',F.sel);$('#fOpen').classList.remove('on');render()};
  $('#fOut').onclick=e=>{F.out=!F.out;e.target.classList.toggle('on',F.out);render()};
+ $('#bUp').onclick=()=>$('#upF').click();$('#upF').onchange=e=>uploadFiles([...e.target.files]);
  $('#bScan').onclick=async()=>{$('#bScan').textContent='Načítám…';load(await post(`api/p/${P.id}/scan`))};
  $('#bSet').onclick=async()=>newProject(await api('api/templates'),P);
  $('#bExp').onclick=exportDlg;
 }
 function goSec(id){const e=document.getElementById('s-'+id);if(!e)return;const h=$('header.proj');const g=$('#grid');
  const bar=getComputedStyle(h).display=='contents'?g.offsetHeight:h.offsetHeight;scrollTo({top:e.getBoundingClientRect().top+scrollY-bar-6,behavior:'smooth'})}
+async function uploadFiles(fs){
+ $('#upF').value='';if(!fs.length)return;const t=$('#toast');t.classList.remove('hidden');const bad=[];let ok=0;
+ for(const [k,f] of fs.entries()){t.innerHTML=`<b>📤 Nahrávám fotky…</b><div class="bar"><i style="width:${Math.round(k/fs.length*100)}%"></i></div><span class="m">${k+1} z ${fs.length} · ${esc(f.name)}</span>`;
+  try{const r=await fetch(`api/p/${encodeURIComponent(P.id)}/upload?name=${encodeURIComponent(f.name)}&mtime=${f.lastModified||0}`,{method:'POST',body:f});const j=await r.json();if(!r.ok)throw new Error(j.error);ok++}
+  catch(e){bad.push(e.message||f.name)}}
+ t.innerHTML='<b>Načítám složku…</b>';try{const y=scrollY;load(await post(`api/p/${P.id}/scan`));scrollTo(0,y)}catch(e){}
+ t.innerHTML=`<b style="color:${bad.length?'#c62828':'#2e7d32'}">${bad.length?'⚠':'✅'} Nahráno ${fotek(ok)}</b>${bad.length?`<div class="m" style="margin:6px 0">${bad.map(esc).join('<br>')}</div>`:'<div class="m" style="margin:6px 0">Fotky jsou ve složce projektu a zařadily se podle data.</div>'}<div class="btns"><button id="tClose">Zavřít</button></div>`;
+ $('#tClose',t).onclick=()=>t.classList.add('hidden')}
 function stt(id){if(chosen(id))return '✅ vybráno';const n=CNT[id]||0;return n?'🟡 '+n+(n==1?' fotka':n<5?' fotky':' fotek'):'⬜ volný'}
 function render(){
  CNT={};for(const i of P.items)if(!S.out[i.f]){const w=wk(i);CNT[w]=(CNT[w]||0)+1}

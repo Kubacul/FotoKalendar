@@ -95,6 +95,8 @@ U každé fotky jsou tyto ovládací prvky:
 - **Kdo je na fotce** – jména oddělená čárkou. Nahoře uvidíte přehled, kolikrát je kdo ve výběru, a pole *Hledat* najde fotky podle jména.
 - **Popisek** – objeví se u vybrané fotky. Maximální délku hlídá šablona.
 
+**📤 Přidat fotky** – nahraje fotky z právě používaného zařízení (třeba z mobilu nebo jiného počítače) rovnou do složky s fotkami projektu na hlavním počítači. Fotky se hned zařadí podle data. Umí JPG a PNG; iPhone fotky ve formátu HEIC při nahrávání obvykle sám převede na JPG. Když už ve složce fotka se stejným názvem je, uloží se nová s číslem na konci – nic se nepřepíše.
+
 Tlačítko **Jen nevybrané** skryje hotové stránky. Tlačítko **✅ Jen vybrané** ukáže finální přehled: u každé stránky jen vybranou fotku (stránky bez výběru jsou označené *nevybráno*), takže hned vidíte, jaká fotka bude na jakém týdnu nebo měsíci.
 
 Barevná lišta se stránkami nahoře zůstává při posouvání vidět i na mobilu, takže pořád víte, které stránky jsou ještě volné. Kliknutím na stránku v liště na ni skočíte.

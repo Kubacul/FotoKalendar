@@ -12,7 +12,7 @@ except ImportError:
     print("Chybí knihovna Pillow. Nainstaluj: py -m pip install pillow"); input("Enter pro konec"); sys.exit(1)
 Image.MAX_IMAGE_PIXELS = 400_000_000
 
-__version__ = "1.8.0"
+__version__ = "1.9.0"
 FROZEN = getattr(sys, "frozen", False)
 # RES = přibalené soubory (app.html, katalog šablon); APP = složka pro data uživatele (projekty, vlastní šablony)
 RES = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -595,6 +595,35 @@ class H(http.server.BaseHTTPRequestHandler):
                         media = scan(pid, p)
                 prefetch(pid, p)
                 return self.send(200, project_payload(pid, p, media))
+            if sub == "upload" and method == "POST":
+                n = int(self.headers.get("Content-Length", 0) or 0)
+                if n <= 0 or n > 150 * 1024 * 1024:
+                    return self.send(400, {"error": "soubor je prázdný nebo příliš velký"})
+                data = self.rfile.read(n)
+                name = os.path.basename(q.get("name", ["foto.jpg"])[0].replace("\\", "/"))
+                name = re.sub(r'[<>:"/\\|?*~\x00-\x1f]', "_", name).strip(" .") or "foto.jpg"
+                base, ext = os.path.splitext(name)
+                if ext.lower() not in IMG_EXT or ext.lower() == ".heic":
+                    return self.send(400, {"error": f"{name}: tenhle formát program neumí (pošlete JPG nebo PNG)"})
+                try:
+                    Image.open(io.BytesIO(data)).verify()
+                except Exception:
+                    return self.send(400, {"error": f"{name}: soubor není obrázek, který program umí přečíst"})
+                if not os.path.isdir(p["source"]):
+                    return self.send(400, {"error": "složka s fotkami projektu neexistuje"})
+                dest = os.path.join(p["source"], name); k = 2
+                while os.path.exists(dest):
+                    dest = os.path.join(p["source"], f"{base}-{k}{ext}"); k += 1
+                with open(dest, "wb") as fh:
+                    fh.write(data)
+                try:  # datum souboru podle zařízení (když fotka nemá EXIF)
+                    mt = float(q.get("mtime", ["0"])[0]) / 1000
+                    if 946684800 < mt < time.time() + 86400:
+                        os.utime(dest, (mt, mt))
+                except ValueError:
+                    pass
+                log(f"Nahrána fotka {os.path.basename(dest)} do projektu {pid}")
+                return self.send(200, {"ok": True, "file": os.path.basename(dest)})
             if sub == "scan":
                 with L: media = scan(pid, p)
                 prefetch(pid, p)

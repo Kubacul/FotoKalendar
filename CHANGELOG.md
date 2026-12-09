@@ -1,5 +1,8 @@
 # Změny
 
+## 1.9.0 – 2026-12-09
+- **📤 Přidat fotky:** fotky jde nahrát přímo z mobilu nebo jiného připojeného zařízení – uloží se do složky projektu na hlavním počítači a hned se zařadí podle data. Nic se nepřepíše (stejný název dostane číslo).
+
 ## 1.8.0 – 2026-12-09
 - **✅ Jen vybrané:** finální přehled – u každé stránky jen vybraná fotka, takže je hned vidět, co bude na kterém týdnu/měsíci.
 - **Plovoucí lišta stránek na mobilu:** barevná mřížka týdnů zůstává nahoře i při posouvání, kliknutí na stránku na ni skočí (a neschová ji pod lištu).
