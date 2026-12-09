@@ -45,6 +45,7 @@ section h2{font-size:15px;margin:0 0 8px;display:flex;gap:10px;align-items:basel
 #cropRect{position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px #0008;cursor:move}
 #cropRect .h{position:absolute;width:18px;height:18px;background:#fff;border:2px solid var(--acc);border-radius:50%}
 #cropRect .g{position:absolute;inset:0;background:linear-gradient(#fff6,#fff6) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 66.66% 0/1px 100% no-repeat,linear-gradient(#fff6,#fff6) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff6,#fff6) 0 66.66%/100% 1px no-repeat;pointer-events:none}
+#toTop{position:fixed;left:14px;bottom:14px;z-index:29;width:44px;height:44px;border-radius:50%;border:none;background:var(--acc);color:#fff;font-size:22px;line-height:44px;padding:0;box-shadow:0 3px 10px #0004;opacity:.88}#toTop:hover{opacity:1}
 #toast{position:fixed;right:14px;bottom:14px;z-index:30;background:#fff;border-radius:10px;box-shadow:0 4px 18px #0003;padding:12px 14px;width:min(340px,92vw);font-size:13px}
 #toast .bar{height:8px;background:#e5e5e5;border-radius:4px;overflow:hidden;margin:8px 0}#toast .bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
 #upd{background:#e8f1ff;border-bottom:1px solid #b9d0f5;padding:8px 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -60,7 +61,7 @@ button.mini{font-size:11px;padding:1px 6px}
  header.proj .cell{font-size:10px;padding:3px 0}}
 .fin .card{outline:2px solid var(--ok)}
 </style></head><body>
-<div id="upd" class="hidden"></div><div id="root"></div><div id="toast" class="hidden"></div>
+<div id="upd" class="hidden"></div><div id="root"></div><div id="toast" class="hidden"></div><button id="toTop" class="hidden" title="Nahoru" aria-label="Nahoru">↑</button>
 <div id="zoom" class="modal hidden"><img></div>
 <script>
 const $=(s,e=document)=>e.querySelector(s);
@@ -74,6 +75,8 @@ let P=null,S=null,LAST=null,VER=-1,F={q:'',open:false,sel:false,out:false},CNT={
 
 function route(){clearInterval(POLL);document.querySelectorAll('body>.modal:not(#zoom)').forEach(m=>m.remove());const h=location.hash;if(h.startsWith('#p/'))openProject(decodeURIComponent(h.slice(3)));else if(h.startsWith('#help'))help(h.slice(6)||'navod');else home()}
 window.onhashchange=route;
+addEventListener('scroll',()=>$('#toTop').classList.toggle('hidden',scrollY<600),{passive:true});
+document.addEventListener('DOMContentLoaded',()=>$('#toTop').onclick=()=>scrollTo({top:0,behavior:'smooth'}));
 
 /* ---------- domů ---------- */
 async function home(){
