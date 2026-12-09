@@ -128,6 +128,15 @@ async function runExport(pid){
     for(const [sid,num,size] of order){
       const f=S.sel[sid];
       if(!f||!DATA.media[f]){st.missing.push(label[sid]);caps.push('');rows.push(`${num};${label[sid]};;;`);st.done++;continue}
+      const col=(S.col||{})[sid];
+      if(col&&col.cells&&col.cells.length&&window.colRects){
+        const cv=document.createElement('canvas');cv.width=size.w_px;cv.height=size.h_px;const x=cv.getContext('2d');
+        x.fillStyle=col.c||'#ffffff';x.fillRect(0,0,cv.width,cv.height);
+        const rs=colRects(col.l,cv.width,cv.height,col.g||0);
+        for(const [k,cell] of col.cells.entries()){const img=await loadImg('demo/p/'+cell.f.split('/').map(encodeURIComponent).join('/'));const r=rs[k],q=colSrc(img,cell,r);x.drawImage(img,q[0],q[1],q[2],q[3],r[0],r[1],r[2],r[3])}
+        zip.file(num+'.jpg',await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.92)));
+        const cp=S.cap[f]||'';caps.push(cp);rows.push(`${num};${label[sid]};${col.cells.map(c=>c.f).join(' + ')};${cp.replace(/;/g,',')};`);
+        st.done++;continue}
       const key=sid=='T'?'T':'S', c=(S.crop[f]||{})[key]||autocrop(DATA.media[f],size.w_px/size.h_px);
       const cv=await renderPage(f,c,size,(S.fill||{})[f]||'blur');
       const blob=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.92));
