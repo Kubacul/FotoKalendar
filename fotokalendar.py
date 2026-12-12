@@ -12,7 +12,7 @@ except ImportError:
     print("Chybí knihovna Pillow. Nainstaluj: py -m pip install pillow"); input("Enter pro konec"); sys.exit(1)
 Image.MAX_IMAGE_PIXELS = 400_000_000
 
-__version__ = "1.11.0"
+__version__ = "1.11.1"
 FROZEN = getattr(sys, "frozen", False)
 # RES = přibalené soubory (app.html, katalog šablon); APP = složka pro data uživatele (projekty, vlastní šablony)
 RES = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -749,7 +749,12 @@ def check_update(force=False):
     except Exception as e:
         if getattr(e, "code", None) != 404:  # 404 = zatím žádné vydání
             out["error"] = str(e)
-    _UPD.update(t=time.time(), data=out)
+    # vydání už je, ale GitHub ještě sestavuje instalační balíček – zkusit znovu za pár minut, ne až za 6 hodin
+    if out.get("newer") and FROZEN and not out.get("download"):
+        out["preparing"] = True
+        _UPD.update(t=time.time() - 6 * 3600 + 180, data=out)
+    else:
+        _UPD.update(t=time.time(), data=out)
     return out
 
 LOG_FILE = os.path.join(APP, "fotokalendar.log")

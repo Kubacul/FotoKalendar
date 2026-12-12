@@ -689,10 +689,10 @@ async function checkUpdate(force){
    if(!force&&skip==u.latest)return u;
    const here=['localhost','127.0.0.1'].includes(location.hostname);
    b.innerHTML=`<b>🎉 Je dostupná nová verze ${esc(u.latest)}</b> <span class="m">(máte ${esc(u.current)})</span>
-    ${u.can_install&&here?`<button class="pri" id="uInst">⬇ Stáhnout a nainstalovat</button>`:u.can_install?'<span class="m">Aktualizaci spusťte na hlavním počítači.</span>':''}
+    ${u.preparing?'<span class="m">GitHub ji teď ještě připravuje – za pár minut to zkuste znovu.</span> <button id="uAgain">↻ Zkontrolovat znovu</button>':u.can_install&&here?`<button class="pri" id="uInst">⬇ Stáhnout a nainstalovat</button>`:u.can_install?'<span class="m">Aktualizaci spusťte na hlavním počítači.</span>':''}
     ${u.download?`<a href="${esc(u.download)}" target="_blank">stáhnout ručně</a>`:''}<a href="${esc(u.url)}" target="_blank">Co je nového</a>
     <span style="flex:1"></span><button id="uSkip">Připomenout příště</button>`;
-   b.classList.remove('hidden');if($('#uInst'))$('#uInst').onclick=()=>installUpdate(u);$('#uSkip').onclick=()=>{try{localStorage.setItem('fk-upd-skip',u.latest)}catch(e){}b.classList.add('hidden')}}
+   b.classList.remove('hidden');if($('#uInst'))$('#uInst').onclick=()=>installUpdate(u);if($('#uAgain'))$('#uAgain').onclick=()=>checkUpdate(true);$('#uSkip').onclick=()=>{try{localStorage.setItem('fk-upd-skip',u.latest)}catch(e){}b.classList.add('hidden')}}
   return u}catch(e){return null}}
 async function installUpdate(u){
  if(!confirm(`Stáhnout a nainstalovat verzi ${u.latest}?\n\nVaše projekty, výběry a šablony zůstanou zachované. Aplikace se na chvíli restartuje – připojená zařízení stačí potom obnovit.`))return;

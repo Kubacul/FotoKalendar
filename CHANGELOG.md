@@ -1,5 +1,8 @@
 # Změny
 
+## 1.11.1 – 2026-12-13
+- **Oprava aktualizací:** když program zkontroloval aktualizace hned po vydání nové verze (GitHub ještě připravoval balíček ke stažení), ukazoval novou verzi bez tlačítka *Stáhnout a nainstalovat* až 6 hodin. Teď napíše, že se verze připravuje, a za pár minut to zkusí znovu (nebo tlačítkem *↻ Zkontrolovat znovu*).
+
 ## 1.11.0 – 2026-12-13
 - **🎉 Významné dny:** u týdnů a měsíců se ukáže, jaký významný den do nich padne (pod nadpisem stránky a tečkou v barevné liště). Program zná státní svátky a známé dny včetně pohyblivých (Velikonoce, Den matek, Den otců, 1. advent…) a dají se doplnit vlastní – narozeniny, jmeniny, výročí; s rokem narození ukáže i kolikáté.
 
