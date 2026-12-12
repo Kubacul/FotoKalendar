@@ -99,6 +99,8 @@ U každé fotky jsou tyto ovládací prvky:
 
 **🧩 Koláž** – když chcete na jednu stránku víc fotek, klikněte v nadpisu týdne (měsíce) na *🧩 koláž*. Vyberte rozložení (2 vedle sebe, 2 pod sebou, 1 velká + 2, 1 nahoře + 2, 3 vedle sebe, 4 v mřížce), mezery a jejich barvu. Klikněte do políčka a pak na fotku pod náhledem – vloží se do něj. Tažením fotku v políčku posunete, posuvníkem přiblížíte. Do koláže jdou fotky, které jsou v daném týdnu; fotky odjinud sem nejdřív přesuňte přes *Přesunout do…*. Hotová koláž se ukazuje v sekci stránky (tlačítko *Upravit*) a při exportu se z ní složí jeden obrázek v rozměru šablony. Program upozorní, když by některá fotka byla v tisku málo ostrá. Když místo koláže vyberete jednu fotku tlačítkem *Vybrat*, koláž se po potvrzení zruší.
 
+**🎉 Významné dny** – u každého týdne (měsíce) se pod nadpisem ukáže, jaký významný den do něj padne, a v barevné liště má taková stránka malou tečku (žlutá = váš vlastní den; podrobnosti po najetí myší). Program sám zná státní svátky a známé dny – Velikonoce, Den matek, Den otců, Den dětí, Mikuláš, Vánoce, Silvestr a další (dají se vypnout). Přidat můžete i vlastní dny – narozeniny, jmeniny, výročí. Když u nich vyplníte rok, ukáže se, kolikáté to je, např. „Štěpán – narozeniny (4.)“. Významné dny platí pro celý projekt a vidí je všichni připojení.
+
 Tlačítko **Jen nevybrané** skryje hotové stránky. Tlačítko **✅ Jen vybrané** ukáže finální přehled: u každé stránky jen vybranou fotku (stránky bez výběru jsou označené *nevybráno*), takže hned vidíte, jaká fotka bude na jakém týdnu nebo měsíci.
 
 Barevná lišta se stránkami nahoře zůstává při posouvání vidět i na mobilu, takže pořád víte, které stránky jsou ještě volné. Kliknutím na stránku v liště na ni skočíte.

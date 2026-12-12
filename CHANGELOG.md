@@ -1,5 +1,8 @@
 # Změny
 
+## 1.11.0 – 2026-12-13
+- **🎉 Významné dny:** u týdnů a měsíců se ukáže, jaký významný den do nich padne (pod nadpisem stránky a tečkou v barevné liště). Program zná státní svátky a známé dny včetně pohyblivých (Velikonoce, Den matek, Den otců, 1. advent…) a dají se doplnit vlastní – narozeniny, jmeniny, výročí; s rokem narození ukáže i kolikáté.
+
 ## 1.10.1 – 2026-12-09
 - **Tlačítko Zpět v prohlížeči / na mobilu** zavře otevřený detail fotky nebo okno (ořez, koláž, datum…) a nechá vás v projektu – už neskočí na předchozí stránku. U rozdělaného ořezu nebo koláže se nejdřív zeptá, jestli zavřít bez uložení.
 - **Ořez:** ztmavne jen část fotky mimo výřez, ovládání (poměr stran, výplň okrajů) zůstává světlé.

@@ -12,7 +12,7 @@ except ImportError:
     print("Chybí knihovna Pillow. Nainstaluj: py -m pip install pillow"); input("Enter pro konec"); sys.exit(1)
 Image.MAX_IMAGE_PIXELS = 400_000_000
 
-__version__ = "1.10.1"
+__version__ = "1.11.0"
 FROZEN = getattr(sys, "frozen", False)
 # RES = přibalené soubory (app.html, katalog šablon); APP = složka pro data uživatele (projekty, vlastní šablony)
 RES = getattr(sys, "_MEIPASS", os.path.dirname(os.path.abspath(__file__)))
@@ -318,7 +318,7 @@ def autocrop(img, ratio):
     return [round(x0, 5), round(y0, 5), round(fw, 5), round(fh, 5)]
 
 # ---------------- projekty ----------------
-EMPTY_STATE = {"sel": {}, "who": {}, "cap": {}, "move": {}, "out": {}, "crop": {}, "date": {}, "fill": {}, "col": {}}
+EMPTY_STATE = {"sel": {}, "who": {}, "cap": {}, "move": {}, "out": {}, "crop": {}, "date": {}, "fill": {}, "col": {}, "dny": {}}
 
 def load_project(pid):
     p = jload(os.path.join(pdir(pid), "project.json"), None)
