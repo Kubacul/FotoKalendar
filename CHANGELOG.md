@@ -1,5 +1,9 @@
 # Změny
 
+## 1.11.2 – 2026-12-15
+- **Vybraná fotka je větší** a v sekci týdne je vždy první; na mobilu přes celou šířku.
+- **Popisek je vidět celý** – pole se zalamuje na více řádků podle délky textu a ukazuje počet znaků vůči limitu šablony (např. 60 / 83). Enter popisek uloží.
+
 ## 1.11.1 – 2026-12-13
 - **Oprava aktualizací:** když program zkontroloval aktualizace hned po vydání nové verze (GitHub ještě připravoval balíček ke stažení), ukazoval novou verzi bez tlačítka *Stáhnout a nainstalovat* až 6 hodin. Teď napíše, že se verze připravuje, a za pár minut to zkusí znovu (nebo tlačítkem *↻ Zkontrolovat znovu*).
 
